@@ -30,6 +30,27 @@ The study aims to produce:
 | RQ6 | **Framing.** How much does the wording of the action list and the report steer the model's choices? | EXP-F001 (offline replays), case studies C10, C15 |
 | RQ7 | **Delegation.** When does handing a group to the game's own AI help, and what does it cost? | delegation counts and outcomes in L1 runs, case study C13 |
 
+## Hypotheses and research directions (discussion of 2026-11-22)
+
+Abstract patterns the project can say something about beyond this game. Each is a hypothesis to test, not a
+finding; the evidence column says where it is (or will be) tested. Status: **case** = seen in development case
+studies only; **planned** = an experiment is designed; **open** = no design yet.
+
+| H | Pattern | Hypothesis | Evidence | Status |
+|---|---|---|---|---|
+| H1 | **Two time scales** (slow LLM plans every 5-30 s, deterministic executor every 0.5 s) | Most decisions that matter for the outcome happen at the slow scale; the fast layer is needed but can be simple. Plan frequency beyond a point buys little. | RQ3 (L2 reflexes off), a plan-interval sweep (`--min-plan-s`) | planned (L2), open (sweep) |
+| H2 | **Perception is the bottleneck** (state -> text) | The content and wording of the report change outcomes more than the model size or effort. | L3 (no game data), L5 (no advice / warnings) vs L4 (model size); C1, C9, C15 | case; planned |
+| H3 | **Menu / framing effect** | With the same state, the order, names and framing of the available actions shift the model's choices. | RQ6, EXP-F001; C10 | case; planned |
+| H4 | **Delegation to the incumbent AI** | Handing local fights to the game's own AI helps where it is skilled (pathing, sieges, brawls) and hurts where the plan needs a formation it cannot keep. | RQ7; C13 | case |
+| H5 | **Act - verify - repair** with an unreliable actuator | The engine silently drops or refuses commands; comparing intended with observed movement and probing alternatives recovers most of them. | C11, C12, C16; stuck / limber probes in `bridge.log` | case |
+| H6 | **Validity of engine readings** | Some engine readings mean something other than they seem (health 0 on intact walls, sinking at 10-50% hull damage); each must be validated against behaviour before it enters the report. | C5, C9 | case |
+| H7 | **Failure taxonomy** | Losses can be attributed to one layer: perception (report), decision (model), execution (executor), engine (API); the shares guide where effort pays. | RQ5: code every case study and study loss by layer | open |
+| H8 | **Cost / latency / quality frontier** | A smaller or local model (e.g. via Ollama on the same machine, GPU shared with the game) is slower and weaker; the frontier shows the cheapest model that still commands well. | RQ4 (Haiku / Opus); local models need a model-backend interface | planned (RQ4), open (local) |
+| H9 | **Entertainment is measurable** | "A good opponent" for a human can be operationalised (time to first contact, number of engagements, flanking moves, idle time, closeness of the result) and differs from strength. | battles against people; summary measures to define | open |
+| H10 | **Learning across battles** | Lessons carried between battles (what the opponent did, what failed) improve the next battle against the same player. | needs a memory between battles | open |
+| H11 | **Transfer** | The game-independent part (server, plan language, executor core, report structure) carries to another Total War game (ROME II, same Warscape engine family); the share of game-specific code measures how general the method is. | a port; count changed code | open |
+| H12 | **Credit** | Hand-written primitives and advice carry part of every win; a scripted general on the same primitives sets the bar the model must clear. | EXP-B1 (B1), L5 | planned |
+
 ## Contribution type (draft)
 
 We do not propose a new model or train one. The contribution is (1) a working method for putting an LLM in
