@@ -5,7 +5,8 @@ Interpretation: [research_analysis.md](research_analysis.md).
 
 ## Recommended order
 
-1. **EXP-D000 (development log, done):** the system works end to end in land, siege and naval battles.
+1. **EXP-D000 / EXP-D001 (development logs, done):** the system works end to end in land, siege and naval
+   battles; sieges, delegation and formations (D001).
 2. **EXP-P001 / EXP-P002 (opponent probes):** the game's AI fights the human's side in field battles (done) and
    sieges (open).
 3. **EXP-S001 (scenarios):** fix the battles every condition is run on.
@@ -93,6 +94,20 @@ One frozen commit (tag it: `git tag study-v1`). For every scenario, interleave:
 
 After each battle: the summary is written at battle end or at the next battle's start; add a line to
 [runlog.md](runlog.md).
+
+## EXP-B1 - scripted general (to build)
+
+```powershell
+.\.venv\Scripts\python -m s2ai.server --opponent gameai --commander script --condition B1-SC1
+```
+
+## EXP-F001 - menu framing (offline, to build the switch)
+
+```powershell
+.\.venv\Scripts\python tools\try_general.py runtime\battle-<id>.jsonl --at <t> --prompt-variant F0
+```
+
+20 plans per decision point and variant; tally the tasks chosen (sheet: [EXP-F001](experiments/EXP-F001.md)).
 
 ## Analysis
 

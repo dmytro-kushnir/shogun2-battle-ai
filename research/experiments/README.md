@@ -11,6 +11,7 @@ New sheets start from [TEMPLATE.md](TEMPLATE.md).
 | [EXP-D000](EXP-D000.md) development log, 25 battles vs the author | done | System section; failure case studies (RQ5); feasibility numbers (RQ1, descriptive) |
 | [EXP-P001](EXP-P001.md) game AI as the opponent, field battles | done | Methods: opponent |
 | [EXP-P002](EXP-P002.md) game AI as the opponent, sieges | open | Methods: opponent in sieges |
+| [EXP-D001](EXP-D001.md) development log phase 2: sieges, delegation, square, 35 battles | done | RQ5 case studies C8-C16; RQ1 descriptive numbers |
 
 ## Study
 
@@ -21,3 +22,6 @@ New sheets start from [TEMPLATE.md](TEMPLATE.md).
 | EXP-M-B0 / M-L1 | planned | **Table: B0 vs L1** (RQ2) |
 | EXP-M-L2 / M-L3 | planned | **Table: ablation** (RQ3) |
 | EXP-M-L4 | planned | **Table: model size and cost** (RQ4) |
+| [EXP-B1](EXP-B1.md) scripted general on the same primitives | planned | **Main table: B0 vs B1 vs L1** (RQ2) |
+| EXP-M-L5 minimal prompt | planned | Table: ablation (RQ3, credit) |
+| [EXP-F001](EXP-F001.md) menu framing, offline replays | planned | RQ6 table: choice shares per wording |

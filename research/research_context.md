@@ -27,6 +27,8 @@ The study aims to produce:
 | RQ3 | **Components.** What do the reflex executor and the game knowledge in the report contribute? | L1 vs L2, L1 vs L3 |
 | RQ4 | **Model size.** How do strength, latency and cost change from Haiku to Sonnet to Opus? | L1 vs L4h, L4o |
 | RQ5 | **Failure modes.** How and why does it lose? | case studies from all phases, with recordings |
+| RQ6 | **Framing.** How much does the wording of the action list and the report steer the model's choices? | EXP-F001 (offline replays), case studies C10, C15 |
+| RQ7 | **Delegation.** When does handing a group to the game's own AI help, and what does it cost? | delegation counts and outcomes in L1 runs, case study C13 |
 
 ## Contribution type (draft)
 

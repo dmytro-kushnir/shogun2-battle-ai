@@ -24,7 +24,7 @@ here once frozen.
 | [manuscript_outline.md](manuscript_outline.md) | Paper skeleton, mapped to experiments, tables and figures |
 | [figures.py](figures.py) | Paper figures from recordings (battle snapshots with plans, strength over time) |
 
-## Status (2026-11-12)
+## Status (2026-11-23)
 
 - [x] System: land, siege and naval battles; per-battle recordings, plans and summaries
 - [x] Fixed opponent: the human's side handed to the game's AI planner (`--opponent gameai`), field battles
@@ -36,4 +36,8 @@ here once frozen.
 - [ ] Ablation switches: reflexes off (L2), no game data (L3)
 - [ ] Fixed scenarios (EXP-S001)
 - [ ] Pilot (EXP-PILOT), then the main runs (EXP-M*)
+- [x] Sieges commanded by the general (climbing assault, dismounted cavalry), delegation of groups to the
+      game's AI, square formation (EXP-D001, case studies C8-C16)
+- [ ] Scripted baseline on the same primitives (B1, EXP-B1) and minimal-prompt ablation (L5)
+- [ ] Framing experiment on replays (EXP-F001)
 - [ ] Analysis script: tables with intervals and tests; architecture and planning-loop diagrams

@@ -62,6 +62,8 @@ planner opponent, so this difference does not bias the comparison, but it must b
 | **L2** | `--commander general` + reflexes off | ablation: plans carried out literally, no executor reflexes *(switch to build)* |
 | **L3** | `--commander general` + no game data | ablation: report without unit stats and matchups *(switch to build)* |
 | **L4h / L4o** | `--model haiku` / `--model opus` | model size |
+| **B1** | `--commander script` | rule general on the same primitives and plan format *(to build, EXP-B1)* |
+| **L5** | `--commander general` + minimal prompt | ablation: game rules and primitives only, no tactical advice or warnings *(switch to build)* |
 
 All conditions add `--opponent gameai --condition <ID>-<scenario>`.
 
@@ -127,6 +129,8 @@ as the continuous secondary outcome. Everything else is descriptive.
   seed. The game's own randomness: likewise. Usage-limit hand-backs mid-battle: logged; such runs are flagged.
 - **Construct.** Win rate against one game AI measures strength against that AI only. Surviving strength
   depends on the game's routing rules.
+- **Credit.** Hand-written primitives (assault, square) and prompt advice can carry the result; B1 and L5
+  separate them from the model (EXP-B1).
 - **External.** One game, one LLM family; the API's missing terrain and morale information limits what any
   general can know. The opponent planner differs from the built-in battle AI.
 - **Reproducibility.** Rerunning needs a copy of the game and a Claude subscription; recordings, plans and

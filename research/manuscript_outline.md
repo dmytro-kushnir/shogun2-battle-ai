@@ -45,12 +45,14 @@ Source: [methodology.md](methodology.md).
 ## 5 Results
 
 - 5.1 Feasibility (RQ1): latency, plans, cost, errors. **Figure 3:** plan latency distribution.
-- 5.2 Against the game's AI (RQ2): **Table 4** B0 vs L1 per scenario; **Figure 4** win rates with intervals.
-- 5.3 Ablation (RQ3): **Table 5** L1 vs L2, L3.
+- 5.2 Against the game's AI (RQ2): **Table 4** B0 vs B1 (script on the same primitives) vs L1 per scenario; **Figure 4** win rates with intervals.
+- 5.3 Ablation (RQ3): **Table 5** L1 vs L2, L3, L5 (minimal prompt: how much the hand-written advice carries).
 - 5.4 Model size and cost (RQ4): **Figure 5** strength vs cost.
 - 5.5 How it fails (RQ5): case studies with battle snapshots (**Figure 6**, from `figures.py`), from the
-  development phase (C1-C7 in [research_analysis.md](research_analysis.md)) and the study.
-- 5.6 Release: code, recordings, analysis.
+  development phases (C1-C16 in [research_analysis.md](research_analysis.md)) and the study.
+- 5.6 Framing (RQ6): **Table 6** task choice shares per wording of the action list (EXP-F001, offline replays).
+- 5.7 Delegation to the game's AI (RQ7): how often, for what, at what cost (C13).
+- 5.8 Release: code, recordings, analysis.
 
 ## 6 Discussion
 
