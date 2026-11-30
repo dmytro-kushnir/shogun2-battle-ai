@@ -1,6 +1,6 @@
 # EXP-L1m - does the general learn from its earlier battles on the same field?
 
-**Status:** built (2026-11-30, `s2ai/memory.py`, `--memory`); runs after the SEKIP main series (EXP-M-SEKIP).
+**Status:** running (series started 2026-11-30, memory `SEKIP`).
 
 **Question:** if the LLM general may write lessons after each battle and read them before the next one on the same
 field, does its result improve from battle to battle, and does it end up better than L1 (no memory)?
@@ -48,6 +48,15 @@ vanishing at about 370 s and what worked (swarm isolated units, keep cavalry off
 lesson is new to every L1 battle: "the long grind from 540 s bled our line; keep reserves fresh for the last
 arrivals". Risk seen: the last battle (the win) dominates the rewritten lessons, with its exact times; the
 instructions ask to keep older lessons that still hold, and the real series will show whether that is enough.
+
+## Runs
+
+| # | Run | Code | Memory before | Length | Enemy men still fighting | Strength difference | Plans | $ (battle + debrief) | Note |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 20261130-174617 | ace9713 | empty (= L1) | 751 s | 25% | -0.22 | 30 | 3.98 + 0.03 | debrief not run by the server (closed before it); run by hand, 12 lessons. Since 8dadef7 the server catches up at start |
+
+Started before the SEKIP series was complete (the author's choice). That does not touch the series: the memory is
+used only with `--memory`.
 
 **Caveats:** one series is one learning trajectory; a bad early lesson can carry on. Memory makes the general
 specific to this scenario, so it is not a general ability. B0 and B1 do not learn, so the fair comparison is

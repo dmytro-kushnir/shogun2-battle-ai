@@ -196,6 +196,29 @@ def debrief(bid: str, name: str, model: str = "sonnet", effort: str = "low", run
     return mem
 
 
+def catch_up(name: str, model: str = "sonnet", effort: str = "low", runtime: Path = RUNTIME,
+             skip: str | None = None) -> int:
+    """Debrief every recorded battle fought with this memory that it does not hold yet, oldest first (the server
+    may have been closed before its debrief: battle 20261130-174617). -> how many were debriefed."""
+    mem = load(name, runtime)
+    done = {b["battle"] for b in mem["battles"]}
+    todo = []
+    for m in sorted(runtime.glob("meta-*.json")):
+        bid = m.stem[5:]
+        try:
+            meta = json.loads(m.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if meta.get("memory") == name and bid not in done and bid != skip:
+            plans = [p for p in _jsonl(runtime / f"plans-{bid}.jsonl") if "plan" in p]
+            if len(plans) >= 3:
+                todo.append(bid)
+    for bid in todo:
+        log.info("memory %s: battle %s was not debriefed yet: debriefing it now", name, bid)
+        debrief(bid, name, model, effort, runtime)
+    return len(todo)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", choices=["debrief", "show", "text"])

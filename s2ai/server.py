@@ -549,7 +549,10 @@ def main() -> None:
                 (link.runtime / f"summary-{bid}.json").write_text(json.dumps(sm, indent=1), encoding="utf-8")
             if sm and final and args.memory and general is not None and sm.get("plans", 0) >= 3:
                 log.info("memory %s: debriefing battle %s (the general rewrites its lessons; wait)", args.memory, bid)
-                memory.debrief(bid, args.memory, args.model, args.effort, link.runtime)
+                try:
+                    memory.debrief(bid, args.memory, args.model, args.effort, link.runtime)
+                except Exception:  # noqa: BLE001 - the next server start catches up
+                    log.exception("memory %s: debrief of %s failed (the next start retries)", args.memory, bid)
             if sm and final:
                 log.info("battle %s: %s after %d s; AI kept %.0f%% of its men fighting, the player %.0f%%; "
                          "%d plans, ~$%.2f API-equivalent", bid, sm["result"], sm["duration_s"],
@@ -559,6 +562,11 @@ def main() -> None:
             log.exception("could not summarize battle %s", bid)
 
     code_commit = git_commit()  # the code this process runs (the repo may move on while it runs)
+    if args.memory:  # battles whose debrief never ran (the server was closed first)
+        try:
+            memory.catch_up(args.memory, args.model, args.effort, link.runtime)
+        except Exception:  # noqa: BLE001 - the battle can still be fought; the next start retries
+            log.exception("memory %s: catching up on debriefs failed", args.memory)
     atexit.register(lambda: write_summary(battle_id))  # Ctrl+C: the battle on screen gets its summary
     while True:
         for msg in link.poll():
@@ -584,6 +592,10 @@ def main() -> None:
                 if general is not None:
                     general.close()  # a fresh conversation per battle
                     if args.memory:
+                        try:
+                            memory.catch_up(args.memory, args.model, args.effort, link.runtime, skip=b.id)
+                        except Exception:  # noqa: BLE001
+                            log.exception("memory %s: catching up on debriefs failed", args.memory)
                         mem = memory.load(args.memory, link.runtime)
                         general.memory = memory.prompt_block(mem)
                         log.info("memory %s: %d earlier battle(s), %d lessons", args.memory, len(mem["battles"]),
