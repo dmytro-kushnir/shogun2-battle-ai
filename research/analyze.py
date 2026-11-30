@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import itertools
 import math
 import random
 import sys
@@ -59,6 +60,7 @@ FAMILIES = ["line", "square", "attack", "withdraw", "siege", "game AI"]
 SLOTS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
 INK, MUTED, GRID = "#1f1f1e", "#6b6a63", "#e4e2da"
 SEED, RESAMPLES = 1, 2000
+EXACT_SPLITS = 20000  # Mann-Whitney exact up to this many splits (e.g. 8 vs 8 = 12870)
 
 
 # ---------------------------------------------------------------- statistics
@@ -109,10 +111,21 @@ def fisher(a: int, b: int, c: int, d: int) -> float:
 
 
 def mann_whitney(xs: list[float], ys: list[float]) -> float:
-    """Two-sided p of Mann-Whitney U, normal approximation with tie correction."""
+    """Two-sided p of Mann-Whitney U: exact (all splits of the pooled values) when there are at most EXACT_SPLITS
+    of them, else the normal approximation with tie correction."""
     n1, n2 = len(xs), len(ys)
     if n1 < 2 or n2 < 2:
         return math.nan
+    if math.comb(n1 + n2, n1) <= EXACT_SPLITS:
+        pooled = xs + ys
+        def ustat(idx: tuple[int, ...]) -> float:
+            a = [pooled[i] for i in idx]
+            b = [pooled[i] for i in range(n1 + n2) if i not in idx]
+            return sum((x > y) + 0.5 * (x == y) for x in a for y in b)
+        mid = n1 * n2 / 2
+        obs = abs(ustat(tuple(range(n1))) - mid)
+        splits = list(itertools.combinations(range(n1 + n2), n1))
+        return sum(abs(ustat(c) - mid) >= obs - 1e-9 for c in splits) / len(splits)
     allv = sorted([(v, 0) for v in xs] + [(v, 1) for v in ys])
     ranks, ties, i = [0.0] * len(allv), 0.0, 0
     while i < len(allv):
@@ -193,7 +206,14 @@ def load(include_all: bool, saved_only: bool = False) -> list[dict]:
     rows = []
     for r in all_summaries(RUNTIME):
         bid = r["battle"]
-        if not include_all and (not r.get("plans") or r.get("commander") not in ("general", "")):
+        try:
+            meta = json.loads((RUNTIME / f"meta-{bid}.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            meta = {}
+        if meta.get("exclude") and not include_all:  # a run marked invalid (its meta says why, under "note")
+            continue
+        labelled = bool(r.get("condition"))  # a research run (B0 has no plans but belongs in the table)
+        if not include_all and not labelled and (not r.get("plans") or r.get("commander") not in ("general", "")):
             continue
         saved = (RUNTIME / f"summary-{bid}.json").exists()
         if saved_only and not saved:
@@ -232,20 +252,30 @@ def groups_of(rows: list[dict], by: str) -> dict[str, list[dict]]:
     return out
 
 
+def strength_diff(r: dict) -> float:
+    """Secondary outcome (methodology section 5): own minus opponent share of starting men still fighting."""
+    return round(r["ai"]["fighting_share"] - r["player"]["fighting_share"], 3)
+
+
 def table_outcomes(groups: dict[str, list[dict]]) -> list[str]:
     head = ("| group | battles | won / lost / unfinished | win share [95% CI] | AI men left, median [CI] "
+            "| enemy men left, median [CI] | strength difference, median [CI] "
             "| kill ratio, median [CI] | plans, median | $ per battle, median [CI] | $ total |")
-    out = [head, "|" + "---|" * 9]
+    out = [head, "|" + "---|" * 11]
     for name, rs in groups.items():
         c = Counter(r["outcome"] for r in rs)
         dec = c["won"] + c["lost"]
         share = c["won"] / dec if dec else math.nan
         left = [r["ai"]["fighting_share"] for r in rs]
+        eleft = [r["player"]["fighting_share"] for r in rs]
+        diff = [strength_diff(r) for r in rs]
         kr = [r["loss_ratio"] for r in rs if r.get("loss_ratio") is not None]
         usd = [r.get("api_equiv_usd") or 0 for r in rs]
         out.append(f"| {name} | {len(rs)} | {c['won']} / {c['lost']} / {c['unfinished']} | "
                    f"{fmt(share, pct=True)} {ci(*wilson(c['won'], dec), pct=True)} | "
                    f"{fmt(median(left), pct=True)} {ci(*boot_median(left), pct=True)} | "
+                   f"{fmt(median(eleft), pct=True)} {ci(*boot_median(eleft), pct=True)} | "
+                   f"{fmt(median(diff), 2)} {ci(*boot_median(diff), 2)} | "
                    f"{fmt(median(kr), 2)} {ci(*boot_median(kr), 2)} | {fmt(median([r['plans'] for r in rs]), 0)} | "
                    f"{fmt(median(usd), 2)} {ci(*boot_median(usd), 2)} | {sum(usd):.0f} |")
     return out
@@ -258,17 +288,19 @@ def table_tests(groups: dict[str, list[dict]]) -> list[str]:
     ref = groups[names[0]]
     rw = sum(r["outcome"] == "won" for r in ref)
     rl = sum(r["outcome"] == "lost" for r in ref)
-    rows, pw, pk = [], [], []
+    rows, pw, pk, pd = [], [], [], []
     for n in names[1:]:
         g = groups[n]
         w, lo = sum(r["outcome"] == "won" for r in g), sum(r["outcome"] == "lost" for r in g)
         pw.append(fisher(w, lo, rw, rl) if (w + lo) and (rw + rl) else math.nan)
         pk.append(mann_whitney([r["ai"]["fighting_share"] for r in g], [r["ai"]["fighting_share"] for r in ref]))
+        pd.append(mann_whitney([strength_diff(r) for r in g], [strength_diff(r) for r in ref]))
         rows.append(n)
-    pw, pk = holm(pw), holm(pk)
-    out = [f"Compared with **{names[0]}** (Holm-corrected within each column):", "",
-           "| group | wins: Fisher p | AI men left: Mann-Whitney p |", "|---|---|---|"]
-    out += [f"| {n} | {pv(a)} | {pv(b)} |" for n, a, b in zip(rows, pw, pk)]
+    pw, pk, pd = holm(pw), holm(pk), holm(pd)
+    out = [f"Compared with **{names[0]}** (Holm-corrected within each column; Mann-Whitney exact for small groups):",
+           "", "| group | wins: Fisher p | AI men left: Mann-Whitney p | strength difference: Mann-Whitney p |",
+           "|---|---|---|---|"]
+    out += [f"| {n} | {pv(a)} | {pv(b)} | {pv(c)} |" for n, a, b, c in zip(rows, pw, pk, pd)]
     return out
 
 
@@ -452,6 +484,7 @@ def main() -> None:
     ap.add_argument("--by", choices=["kind", "phase", "condition", "opponent", "commander"], default="kind")
     ap.add_argument("--phase", nargs="+", help="only these phases (D000, D001, next)")
     ap.add_argument("--kind", nargs="+", choices=KINDS, help="only these battle kinds")
+    ap.add_argument("--scenario", nargs="+", help="only runs whose condition ends with -<scenario>, e.g. SEKIP")
     ap.add_argument("--all", action="store_true", help="include battles without plans (B0 runs, probes)")
     ap.add_argument("--saved-only", action="store_true",
                     help="only battles whose end the server saw (summary-<id>.json saved); the rest were stopped")
@@ -464,6 +497,8 @@ def main() -> None:
         rows = [r for r in rows if r["phase"] in args.phase]
     if args.kind:
         rows = [r for r in rows if r["kind"] in args.kind]
+    if args.scenario:
+        rows = [r for r in rows if any(str(r.get("condition", "")).endswith("-" + sc) for sc in args.scenario)]
     if not rows:
         raise SystemExit(f"no matching battles in {RUNTIME}")
     if args.codes_template:

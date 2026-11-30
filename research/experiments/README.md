@@ -11,6 +11,7 @@ New sheets start from [TEMPLATE.md](TEMPLATE.md).
 | [EXP-D000](EXP-D000.md) development log, 25 battles vs the author | done | System section; failure case studies (RQ5); feasibility numbers (RQ1, descriptive) |
 | [EXP-P001](EXP-P001.md) game AI as the opponent, field battles | done | Methods: opponent |
 | [EXP-P002](EXP-P002.md) game AI as the opponent, sieges | open | Methods: opponent in sieges |
+| [EXP-PL1](EXP-PL1.md) pilot: player's side of Sekigahara, B0 vs L1, 3 + 3 | done | Methods: pilot, outcome, sample size; RQ2 first evidence |
 | [EXP-D001](EXP-D001.md) development log phase 2: sieges, delegation, square, 35 battles | done | RQ5 case studies C8-C16; RQ1 descriptive numbers |
 
 ## Study

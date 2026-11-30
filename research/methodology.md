@@ -107,7 +107,8 @@ From `python -m s2ai.summary` (one row per battle; `runtime/summary-<id>.json`):
 | **Order errors** | orders the engine refused (from the bridge's `applied` messages) |
 
 Primary outcome for RQ2-RQ4: **result** (win rate), with **surviving strength difference** (own minus opponent)
-as the continuous secondary outcome. Everything else is descriptive.
+as the continuous secondary outcome. Exception fixed after the pilot (EXP-PL1): in scenario SEKIP every run is
+lost, so there the strength difference is the primary outcome. Everything else is descriptive.
 
 ## 6. Statistics
 
