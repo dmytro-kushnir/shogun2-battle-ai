@@ -113,5 +113,10 @@ After each battle: the summary is written at battle end or at the next battle's 
 
 ```powershell
 .\.venv\Scripts\python -m s2ai.summary                 # all battles -> runtime\battles.csv
-.\.venv\Scripts\python research\analyze.py             # (to write) tables with intervals and tests per condition
+.\.venv\Scripts\python research\analyze.py --by condition --saved-only   # tables + figures per condition
+.\.venv\Scripts\python research\analyze.py --by kind --phase D001       # a development phase by battle kind
+.\.venv\Scripts\python research\analyze.py --codes-template > research\failure_codes.csv   # then code each loss (H7)
 ```
+
+Tables go to `research/figures/analysis.md`, figures to `research/figures/analysis-*.svg/png`, one row per battle to
+`runtime/analysis.csv`. With `--saved-only` the counts match EXP-D001 (35 battles, 10 / 24 / 1, $84).
