@@ -117,7 +117,11 @@ behaviour before they enter the report; the engine's meaning of 0 is still unkno
 The prompt listed `assault` (climb) and `ai_assault` (the game's AI) as equal options; the general chose
 `ai_assault` in its first plan, and the game's AI walked the whole army through the one intact gate (lost: 775
 of 1640 men against 216 of 800). After the wording changed to "assault first" (106d8ac) the general climbs.
-Nothing in the battle differed. Basis for EXP-F001 (framing).
+Nothing in the battle differed. Basis for EXP-F001 (framing). **Checked (EXP-F001, 2026-11-30):** with the battle's
+own prompt and recorded report the general chooses `ai_assault` in 4 of 20 fresh plans (assault in 15); with either
+the prompt or the report of today, 0 of 20; the changed sentence alone (F3), 1 of 20. So the battle's choice was a
+minority draw that needed the old prompt and report together, not an effect of one sentence. The menu order did
+matter elsewhere: delegation listed first raised delegation in a field battle from 6 / 20 to 16 / 20 plans.
 
 ### C11 - Planning while nothing can move (siege 090150)
 
