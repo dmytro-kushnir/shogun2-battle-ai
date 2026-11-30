@@ -57,6 +57,7 @@ instructions ask to keep older lessons that still hold, and the real series will
 | 2 | 20261130-180017 | 4ae7267 | 1 battle, 12 lessons | 776 s | 27% | -0.27 | 36 | 4.62 + 0.03 | debrief by the server. The first plan cites the memory ("as the opening plan says": line at x=-500). It still sent everything at Hideaki at 530 s, although lesson 7 said his rout did not end the battle (the strength fell from 48% to 20% at 540-600 s) |
 | 3 | 20261130-181702 | 4b75b1e | 2 battles, 12 lessons | 1000 s | 11% | -0.11 | 46 | 5.31 + 0.03 | first plan: line at x=-500 and "keep reserve for 440s"; cavalry held back as a reserve at 234-281 s. Level until 480 s, behind at 540-660 s, ahead again at 780-840 s (28% vs 23%, then 27% vs 14%); Hideaki killed when cut off among our bows (544-610 s) |
 | 4 | 20261130-182955 | 348fa21 | 3 battles, 12 lessons | 934 s | 0% | +0.02 | 50 | 5.87 + 0.03 | every enemy unit routing at the end, but ours too except one samurai unit (52 men), so the summary says "left unfinished" (both sides under 10%). ahead of the enemy from 240 s to about 700 s; Ieyasu routed at 924 s |
+| 5 | 20261130-184507 | 7b3415a | 4 battles, 12 lessons | 920 s | 24% | -0.24 | 42 | 5.40 + 0.03 | level or ahead until 480 s; from 579 s to 748 s every nearby unit went after Hideaki although the opening plan said "do not chase Hideaki or Ieyasu with the cavalry"; the naginata then broke the army (42% to 8% in 60 s) |
 
 Battle 20261130-181025 (572 s) is not part of the series: the game recorded it, but no server was attached (no meta, plans or orders), so the game's AI commanded the army.
 
@@ -64,6 +65,16 @@ Battle 20261130-181025 (572 s) is not part of the series: the game recorded it, 
 
 Started before the SEKIP series was complete (the author's choice). That does not touch the series: the memory is
 used only with `--memory`.
+
+**Knowing vs doing (seen in battles 2-5):** from the debrief of battle 2 on, the memory says not to chase the
+enemy general Hideaki (20021). Battle 2 lesson: "Killing him does not end the battle". Opening plans after
+battles 2, 3 and 4: "Do not chase Hideaki", "Do not chase Ieyasu or Hideaki", "Do not chase Hideaki or Ieyasu
+with the cavalry". In battles 3 and 5 the general still threw everything at him when he appeared cut off among
+our units. Reasoning at 579 s in battle 5: "Hideaki is alone in contact with my bows, outnumbered 14:1. Killing
+him should shake the whole enemy army". The debrief writes the lesson; the moment overrides it. Possible causes,
+not tested: the lessons sit in the system prompt, far from the report the plan answers; the report's own picture
+(an enemy general cut off, outnumbered) invites the attack. A variant that repeats the lessons next to the report
+would test the first; it would be a new condition, not a change within this series.
 
 **Caveats:** one series is one learning trajectory; a bad early lesson can carry on. Memory makes the general
 specific to this scenario, so it is not a general ability. B0 and B1 do not learn, so the fair comparison is
