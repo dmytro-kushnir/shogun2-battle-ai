@@ -34,6 +34,13 @@ exact Mann-Whitney p = 0.029 (uncorrected; Holm applies once B1 and L1d are in).
 
 - The allied Kobayakawa army is removed by the battle script at about 365 s in every run that lasts that long.
 - L1 battles last longer (636-980 s vs 384-722 s) and cost more as they do: the 980 s run took 44 plans, $5.08.
+- **Using the uncommanded ally (run 153926, noticed by the author):** at 644 s, with 57 men left, the general
+  pulled his remnant back west "to the allies" (Shimazu's cavalry). He held there "behind the allied cavalry"
+  and planned "When the enemy hits the allies, charge the flank of 20013 or 20008". When Shimazu engaged
+  (745 s), our cavalry hit the flanks of the units fighting him. Over the next 90 s, 20008, 20013, 20024 and
+  20027 broke. Caveat: Shimazu also fights in other runs once the enemy reaches him (B0 124610 and 153149,
+  L1 125515; untouched in four runs). The new part is that L1 timed its own attacks to his engagement.
+  Example for the qualitative section (emergent use of an allied army the general cannot command).
 - In the 980 s run the general fought on alone at the end, hunting shattered units and avoiding fresh naginata
   (notes kept: "Keep clear of naginata 20022/20023").
 
