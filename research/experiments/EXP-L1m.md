@@ -56,6 +56,8 @@ instructions ask to keep older lessons that still hold, and the real series will
 | 1 | 20261130-174617 | ace9713 | empty (= L1) | 751 s | 25% | -0.22 | 30 | 3.98 + 0.03 | debrief not run by the server (closed before it); run by hand, 12 lessons. Since 23c9ce3 the server catches up at start |
 | 2 | 20261130-180017 | 4ae7267 | 1 battle, 12 lessons | 776 s | 27% | -0.27 | 36 | 4.62 + 0.03 | debrief by the server. The first plan cites the memory ("as the opening plan says": line at x=-500). It still sent everything at Hideaki at 530 s, although lesson 7 said his rout did not end the battle (the strength fell from 48% to 20% at 540-600 s) |
 
+Battle 20261130-181025 (572 s) is not part of the series: the game recorded it, but no server was attached (no meta, plans or orders), so the game's AI commanded the army.
+
 Started before the SEKIP series was complete (the author's choice). That does not touch the series: the memory is
 used only with `--memory`.
 
