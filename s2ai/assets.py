@@ -20,6 +20,13 @@ class GameAssets(Protocol):
     def names(self) -> dict[str, dict[str, str]]:
         """{"units": {unit type: display name}, "abilities": {ability: display name}}."""
 
+    def map_picture(self, name: str) -> bytes | None:
+        """PNG of a battle map's terrain (see battle_map), north (+y) up."""
+
+    def battle_map(self, battle_id: str, messages: list[dict]) -> dict | None:
+        """The map a recorded battle was fought on: {name, w (metres, centred on 0,0), png (URL), buildings
+        [{x, y, key}]}, or None."""
+
 
 class NoAssets:
     def unit_icon(self, unit_type: str, card: bool = False) -> bytes | None:
@@ -30,3 +37,9 @@ class NoAssets:
 
     def names(self) -> dict[str, dict[str, str]]:
         return {"units": {}, "abilities": {}}
+
+    def map_picture(self, name: str) -> bytes | None:
+        return None
+
+    def battle_map(self, battle_id: str, messages: list[dict]) -> dict | None:
+        return None

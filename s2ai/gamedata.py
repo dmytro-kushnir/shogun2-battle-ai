@@ -630,6 +630,22 @@ class Shogun2Assets:
     def names(self) -> dict[str, dict[str, str]]:
         return {"units": game_data().get("names", {}), "abilities": ABILITY_NAMES}
 
+    def map_picture(self, name: str) -> bytes | None:
+        from .battlemap import picture
+        return picture(name)
+
+    def battle_map(self, battle_id: str, messages: list[dict]) -> dict | None:
+        from .battlemap import MIN_SAMPLES, Locator
+        loc = Locator(battle_id, background=False)
+        for m in messages:
+            if m.get("type") == "state":
+                loc.add_state(m)
+                if len(loc.samples) >= MIN_SAMPLES:
+                    break
+        if len(loc.samples) < MIN_SAMPLES:
+            return None
+        return loc.recognise_now()
+
 
 def ability_icons() -> Path:
     """The game's button icons of the usable abilities as runtime/icons/<ability>.png (made once). -> the folder."""

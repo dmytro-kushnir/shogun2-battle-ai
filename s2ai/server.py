@@ -28,7 +28,7 @@ import time
 import webbrowser
 from pathlib import Path
 
-from . import memory, report
+from . import battlemap, memory, report
 from .executor import Executor
 from .gamedata import Shogun2Assets, ability_icons, ability_timings, unit_abilities, unit_icons, unit_stats
 from .link import GameLink
@@ -528,6 +528,7 @@ def main() -> None:
     opponent = None
     battle_id = None
     army = None  # --side player: the army we command (the rest of our alliance are allies)
+    locator, map_sent = None, True
     take: list[int] = []
     last_write = 0.0
     last_tick = -1
@@ -589,6 +590,7 @@ def main() -> None:
                         ai, army = pa
                         mark_allies(b.static, ai, army)
                 battle_id, take, link.say = b.id, [], None
+                locator, map_sent = battlemap.Locator(b.id), False  # which preset map (for the battle map page)
                 if general is not None:
                     general.close()  # a fresh conversation per battle
                     if args.memory:
@@ -616,7 +618,7 @@ def main() -> None:
                                    for a in msg["armies"])
                 log.info("battle %s: %d units [%s]; commanding alliance %d", b.id, len(msg["units"]), armies, ai)
                 desc = general.describe() if general else f"{args.commander} commander"
-                board.update(battle=b.id, ai=ai, plan=None, plans=0, orders=[], general=desc, ab_used=[],
+                board.update(battle=b.id, ai=ai, plan=None, plans=0, orders=[], general=desc, ab_used=[], map=None,
                              timings=ability_timings())
                 # for the history view: which side we commanded, and with what
                 (link.runtime / f"meta-{b.id}.json").write_text(json.dumps({
@@ -645,6 +647,10 @@ def main() -> None:
                 mark_allies(b.static, commander.ai, army)  # reinforcements of allied armies too
             if b.state["tick"] != last_tick:
                 last_tick = b.state["tick"]
+                locator.add_state(b.state)
+                if locator.done and not map_sent:
+                    map_sent = True
+                    board.update(map=locator.result)
                 try:
                     decision = commander.decide(b)
                 except Exception:  # noqa: BLE001 - a bad plan or state must not stop the server mid-battle

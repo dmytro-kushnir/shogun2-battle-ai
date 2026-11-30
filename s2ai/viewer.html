@@ -129,7 +129,7 @@ function buildLive() {
   view = { title: `Live: battle ${live.battle}`,
     sub: `t=${(live.t||0).toFixed(0)}s · phase ${live.phase||'?'} · AI alliance ${live.ai} · ${live.general||''} · plans ${live.plans||0}`,
     units: live.units || [], plan: live.plan, orders: live.orders || [], log: (live.log || []).slice().reverse(),
-    buildings: live.buildings || [], terrain: live.terrain || [],
+    buildings: live.buildings || [], terrain: live.terrain || [], map: live.map || null,
     T: live.t || 0, abUsed: live.ab_used || [], timings: live.timings || {} };
   render();
 }
@@ -165,7 +165,7 @@ function buildReplay() {
   log.sort((a, b) => parseFloat(b.slice(2)) - parseFloat(a.slice(2)));
   view = { title: `Replay: battle ${rep.battle}`,
     sub: `phase ${f.phase||'?'} · AI alliance ${rep.ai} · ${rep.plans.length} plans` + (plan && plan.info ? ` · this plan took ${plan.info.seconds}s` : ''),
-    units, buildings, terrain: rep.terrain || [], plan: plan && plan.plan, orders, log,
+    units, buildings, terrain: rep.terrain || [], map: rep.map || null, plan: plan && plan.plan, orders, log,
     T, abUsed: (rep.ab_used || []).filter(a => a.t <= T), timings: rep.timings || {}, report: plan ? ((plan.problems||[]).length ? 'PROBLEMS:\n' + plan.problems.join('\n') + '\n\n' : '') + (plan.report || '') : '' };
   $('slider').value = Math.floor(T); $('tlabel').textContent = `${T.toFixed(0)}s`;
   document.querySelectorAll('#plans div').forEach(d => d.classList.toggle('cur', +d.dataset.i === pi));
@@ -256,6 +256,7 @@ sc.addEventListener('mouseleave', () => { $('stripTip').style.display = 'none'; 
 
 // ------------------------------------------------------------ drawing
 let fit = null;
+let mapImg = null;  // the battle map's terrain picture
 function render() {
   const dpr = window.devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight;
   c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -289,8 +290,28 @@ function render() {
   const P = (x, y) => [W / 2 + (x - cx) * s, H / 2 - (y - cy) * s];
   fit = {P, s, units};
 
-  // learned ground heights: low = dark, high = light (only where units have stood)
-  const ter = view.terrain || [];
+  // the battlefield's own terrain (the game's height map, shaded; recognised from the units' altitudes) and its
+  // buildings; without it, the heights learned from where units have stood
+  const mp = view.map;
+  let mapDrawn = false;
+  if (mp) {
+    if (!mapImg || mapImg._src !== mp.png) {
+      mapImg = new Image(); mapImg._src = mp.png; mapImg.onload = () => render(); mapImg.src = mp.png;
+    }
+    if (mapImg.complete && mapImg.naturalWidth) {
+      const [x0, y0] = P(-mp.w / 2, mp.w / 2);
+      ctx.drawImage(mapImg, x0, y0, mp.w * s, mp.w * s);
+      mapDrawn = true;
+    }
+    ctx.fillStyle = '#b5a88c';
+    for (const b of mp.buildings || []) {
+      const [px, py] = P(b.x, b.y), r = Math.max(1.5, 4 * s);
+      ctx.fillRect(px - r, py - r, 2 * r, 2 * r);
+    }
+    ctx.fillStyle = '#9a968c'; ctx.font = '10px system-ui';
+    ctx.fillText(`map ${mp.name} (the game's terrain; recognised from unit altitudes)`, 8, H - 8);
+  }
+  const ter = mapDrawn ? [] : (view.terrain || []);
   if (ter.length) {
     let zlo = Infinity, zhi = -Infinity;
     for (const [, , , z] of ter) { zlo = Math.min(zlo, z); zhi = Math.max(zhi, z); }

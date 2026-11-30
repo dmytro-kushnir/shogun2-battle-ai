@@ -76,6 +76,9 @@ _build_lock = threading.Lock()
 LIVE_REBUILD_S = 10.0  # the battle in progress changes every 0.5 s: rebuild its replay at most this often
 
 
+_assets: GameAssets = NoAssets()  # set by serve(): the game's pictures and maps
+
+
 def replay(bid: str, runtime: Path = RUNTIME) -> bytes:
     if not re.fullmatch(r"[0-9-]+", bid):
         raise FileNotFoundError(bid)
@@ -147,7 +150,15 @@ def _build_replay(bid: str, path: Path, runtime: Path) -> bytes:
     return json.dumps({"ab_used": ab_used, "timings": ability_timings(),"battle": bid, "ai": ai, "units": units, "frames": frames, "events": events,
                        "plans": plans, "orders": orders, "general": meta.get("general"),
                        "marks": marks(frames, units, plans),
-                       "buildings": buildings, "bstates": bstates, "terrain": terrain.cells()}).encode()
+                       "buildings": buildings, "bstates": bstates, "terrain": terrain.cells(),
+                       "map": _battle_map(bid, msgs)}).encode()
+
+
+def _battle_map(bid: str, msgs: list[dict]) -> dict | None:
+    try:
+        return _assets.battle_map(bid, msgs)
+    except Exception:  # noqa: BLE001 - a replay without its map is still a replay
+        return None
 
 
 GENERAL_HIT_SHARE = 0.5   # the AI general lost this share of his men ...
@@ -225,7 +236,9 @@ def lan_addresses() -> list[str]:
 
 def serve(board: Board, port: int = 8765, host: str = "127.0.0.1", lan: list[str] | None = None,
           assets: GameAssets | None = None) -> ThreadingHTTPServer:
+    global _assets
     assets = assets or NoAssets()
+    _assets = assets
     # Only answer requests addressed to us by IP / localhost: a page on some other site cannot then read the map
     # through a DNS name re-pointed at this machine (DNS rebinding).
     allowed = {f"{h}:{port}" for h in ["127.0.0.1", "localhost", *(lan or [])]}
@@ -243,6 +256,11 @@ def serve(board: Board, port: int = 8765, host: str = "127.0.0.1", lan: list[str
                     body, ctype = json.dumps(battles()).encode(), "application/json"
                 elif url.path == "/replay":
                     body, ctype = replay(parse_qs(url.query).get("id", [""])[0]), "application/json"
+                elif m := re.fullmatch(r"/map/([a-z0-9_]+)\.png", url.path):
+                    body = assets.map_picture(m.group(1))
+                    if body is None:
+                        raise FileNotFoundError(url.path)
+                    ctype = "image/png"
                 elif url.path == "/names":
                     body, ctype = json.dumps(assets.names()).encode(), "application/json"
                 elif m := re.fullmatch(r"/icon/(unit|card|ability)/([A-Za-z0-9_]+)\.png", url.path):
