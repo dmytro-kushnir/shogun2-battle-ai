@@ -53,7 +53,7 @@ instructions ask to keep older lessons that still hold, and the real series will
 
 | # | Run | Code | Memory before | Length | Enemy men still fighting | Strength difference | Plans | $ (battle + debrief) | Note |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | 20261130-174617 | ace9713 | empty (= L1) | 751 s | 25% | -0.22 | 30 | 3.98 + 0.03 | debrief not run by the server (closed before it); run by hand, 12 lessons. Since 8dadef7 the server catches up at start |
+| 1 | 20261130-174617 | ace9713 | empty (= L1) | 751 s | 25% | -0.22 | 30 | 3.98 + 0.03 | debrief not run by the server (closed before it); run by hand, 12 lessons. Since 23c9ce3 the server catches up at start |
 
 Started before the SEKIP series was complete (the author's choice). That does not touch the series: the memory is
 used only with `--memory`.
