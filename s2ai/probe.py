@@ -18,20 +18,22 @@ from . import report
 log = logging.getLogger("s2ai")
 
 SPEAR_TYPES = ("Spear_Yari", "Yari_Ashigaru", "Spear")  # unit types with pike_wall_formation in the data
+# Run 1 (20261130-161821): ability "pike_wall_formation" accepted but no wall seen by the author; "pike_wall" is
+# not an ability name; change_formation takes only army formations (crane's wing, spear point, ...). Run 2: the
+# controller's close_formation and guard_mode (bridge handlers added for this probe), then the ability once more.
 WAYS = [
+    {"cmd": "close_formation", "on": True},
+    {"cmd": "guard_mode", "on": True},
     {"cmd": "ability", "ability": "pike_wall_formation"},
-    {"cmd": "formation", "formation": "pike_wall_formation"},
-    {"cmd": "formation", "formation": "pike_wall"},
-    {"cmd": "ability", "ability": "pike_wall"},
 ]
 START_S = 20.0      # after the battle timer starts (deployment is over)
 SETTLE_S = 6.0      # after the halt, before the first way
-CHECK_S = 10.0      # after a way, before reading the unit
+CHECK_S = 15.0      # after a way, before reading the unit
 CHANGE_SHARE = 0.1  # a frontage change over this share counts as a new formation
 
 
 class FormationProbe:
-    def __init__(self, ai: int, battle_id: str, runtime):
+    def __init__(self, ai: int, battle_id: str, link):
         self.ai = ai
         self.unit: int | None = None
         self.step = -1           # -1: halting; i: way i sent
@@ -39,11 +41,12 @@ class FormationProbe:
         self.before: dict | None = None
         self.err: str | None = None  # the game's refusal of the way sent last (from the bridge's applied message)
         self.done = False
-        self.out = runtime / f"probe-{battle_id}.jsonl"
+        self.link = link  # link.say: the step is shown in the game, so the author can tell which way formed a wall
+        self.out = link.runtime / f"probe-{battle_id}.jsonl"
 
     def on_applied(self, msg: dict) -> None:
         for e in msg.get("errors") or []:
-            if e.get("unit") == self.unit and e.get("cmd") in ("ability", "formation"):
+            if e.get("unit") == self.unit and e.get("cmd") in {w["cmd"] for w in WAYS}:
                 self.err = str(e.get("err"))
 
     def _read(self, u: report.U) -> dict:
@@ -99,4 +102,5 @@ class FormationProbe:
         self.err = None
         self.due = t + CHECK_S
         order = dict(WAYS[self.step], unit=self.unit)
+        self.link.say = f"PROBE step {self.step + 1}/{len(WAYS)}: {WAYS[self.step]}"
         return [self.unit], [order]

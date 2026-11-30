@@ -364,6 +364,10 @@ local HANDLERS = {
 	melee = function(uc, o) uc:melee(o.on ~= false) end,
 	formation = function(uc, o) uc:change_formation(o.formation) end,
 	ability = function(uc, o) uc:perform_special_ability(o.ability) end,
+	-- PROBE (yari wall): perform_special_ability("pike_wall_formation") is accepted but forms nothing (probe
+	-- 20261130-161821); the unit controller's close_formation and guard_mode are the other candidates
+	close_formation = function(uc, o) uc:close_formation(o.on ~= false) end,
+	guard_mode = function(uc, o) uc:guard_mode(o.on ~= false) end,
 	-- sieges (argument conventions as in the game's own battle scripts)
 	-- sieges: the building is fetched fresh from the garrisonable list (its id is the index there)
 	garrison = function(uc, o) uc:defend_building(B.building_handle(o.building) or error("no building " .. tostring(o.building)), o.run ~= false) end,

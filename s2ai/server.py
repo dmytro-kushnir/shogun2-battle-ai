@@ -575,7 +575,7 @@ def main() -> None:
                     commander = ScriptedCommander(ai, b.id, board, link)
                 elif args.commander == "probe":
                     from .probe import FormationProbe
-                    commander = FormationProbe(ai, b.id, link.runtime)
+                    commander = FormationProbe(ai, b.id, link)
                 else:
                     commander = DemoCommander(ai)
                 opponent = GameAIOpponent(ai) if args.opponent == "gameai" else None
