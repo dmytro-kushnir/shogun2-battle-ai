@@ -116,6 +116,8 @@ After each battle: the summary is written at battle end or at the next battle's 
 .\.venv\Scripts\python research\analyze.py --by condition --saved-only   # tables + figures per condition
 .\.venv\Scripts\python research\analyze.py --by kind --phase D001       # a development phase by battle kind
 .\.venv\Scripts\python research\analyze.py --codes-template > research\failure_codes.csv   # then code each loss (H7)
+.\.venv\Scripts\python research\order_check.py --saved-only            # H5: did units go where they were sent
+.\.venv\Scripts\python research\order_check.py 20261121-080322          # one battle, every order segment
 ```
 
 Tables go to `research/figures/analysis.md`, figures to `research/figures/analysis-*.svg/png`, one row per battle to
