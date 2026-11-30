@@ -821,6 +821,42 @@ def test_framing_variants():
     assert PLAN_SCHEMA["properties"]["groups"]["items"]["properties"]["task"]["enum"][0] == "attack"  # not mutated
 
 
+def test_scripted_general():
+    from s2ai.scripted import WAIT_S, ScriptedGeneral
+    inf = [unit(10001 + i, 1, -100 + 50 * i, 0, kind="inf", men=160, typ="Inf_Spear_Yari_Ashigaru")
+           for i in range(4)]
+    bows = [unit(10010, 1, 0, 20, kind="inf", men=120, typ="Inf_Bow_Yumi_Ashigaru", missile=True)]
+    bows[0].range = 150
+    cav = [unit(10020, 1, -250, 0), unit(10021, 1, 250, 0)]
+    ally = unit(10030, -1, 0, -100)
+    far = [unit(20001 + i, 2, -50 + 50 * i, 600, kind="inf", men=160, typ="Inf_Sword_Katana_Samurai")
+           for i in range(3)]
+    g = ScriptedGeneral(1, STATS, {})
+    units = inf + bows + cav + [ally] + far
+    p = g.plan(units, 30)
+    tasks = {x["name"]: x["task"] for x in p["groups"]}
+    assert tasks.get("line") == "hold" and "missiles" in tasks, p  # waits in a line
+    assert all(10030 not in x["units"] for x in p["groups"])  # the ally is not ours
+    plan, problems = validate(p, {u.id for u in units if u.alliance == 1}, {u.id for u in far})
+    assert not problems and len(plan["groups"]) == len(p["groups"]), problems
+    # the wait is over: the infantry attacks one by one, the missile line closes to its range, not into melee
+    p = g.plan(units, WAIT_S + 1)
+    attacks = [x for x in p["groups"] if x["task"] == "attack"]
+    assert {x["units"][0] for x in attacks} >= {u.id for u in inf} and all(x["target"] in {e.id for e in far}
+                                                                         for x in attacks), p
+    m = next(x for x in p["groups"] if x["name"] == "missiles")
+    assert m["position"] is not None and 600 - m["position"][1] > 100, m
+    # cavalry army: a square, kept while the enemy cavalry share stays above half the threshold
+    horde = [unit(20101 + i, 2, -100 + 40 * i, 300) for i in range(6)]
+    g2 = ScriptedGeneral(1, STATS, {})
+    p = g2.plan(inf + bows + [ally] + horde, 10)
+    assert [x["formation"] for x in p["groups"]] == ["square"], p
+    mixed = horde[:3] + [unit(20201 + i, 2, 0, 400, kind="inf", men=160, typ="Inf_Sword_Katana_Samurai")
+                         for i in range(2)]  # cavalry 240 of 560 men: under the threshold, over half of it
+    assert g2.plan(inf + bows + mixed, 20)["groups"][0]["formation"] == "square"
+    assert ScriptedGeneral(1, STATS, {}).plan(inf + bows + mixed, 20)["groups"][0]["formation"] == "line"
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

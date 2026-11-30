@@ -175,6 +175,53 @@ class PlannerCommander:
         return self.executor.tick(units, battle.state["t"])
 
 
+class ScriptedCommander:
+    """Condition B1: the rule general of scripted.py plans every PLAN_S; the same validator and executor as the LLM
+    general carry the plan out, and plans are logged in the same format (no cost)."""
+
+    def __init__(self, ai: int, battle_id: str, board: Board, link: GameLink):
+        from .scripted import PLAN_S, ScriptedGeneral
+        self.ai, self.board, self.link = ai, board, link
+        self.stats = unit_stats()
+        self.abilities = unit_abilities()
+        self.general = ScriptedGeneral(ai, self.stats, self.abilities)
+        self.executor = Executor(ai, ability_timings(), self.stats)
+        self.plan_s = PLAN_S
+        self.next_plan_t = 0.0
+        self.plans = 0
+        self.last_intent = ""
+        self.plan_log = link.runtime / f"plans-{battle_id}.jsonl"
+
+    def extra_summary(self) -> dict:
+        return {"cavalry_pullbacks": len(self.executor.pullbacks)}
+
+    def decide(self, battle) -> tuple[list[int], list[dict]] | None:
+        if battle.state is None or not conflict(battle):
+            return None
+        t = battle.state["t"]
+        units = report.merge(battle.static, battle.state)
+        if t >= self.next_plan_t:
+            self.next_plan_t = t + self.plan_s
+            raw = self.general.plan(units, t, lambda uid, a: self.executor.ability_status(uid, a, t)[0] == "ready")
+            ours = {u.id for u in units if u.alliance == self.ai}
+            enemies = {u.id for u in units if abs(u.alliance) != self.ai}
+            by_id = {u.id: self.abilities.get(u.type, []) for u in units if u.alliance == self.ai}
+            plan, problems = validate(raw, ours, enemies, set(), by_id)
+            problems += self.executor.set_plan(plan, units, t)
+            self.plans += 1
+            self.link.say = plan["intent"]
+            if plan["intent"] != self.last_intent:
+                self.board.note(f"t={t:.0f}s plan #{self.plans}: {plan['intent']}")
+            self.last_intent = plan["intent"]
+            self.board.update(plan=plan, plans=self.plans)
+            with self.plan_log.open("a", encoding="utf-8") as f:
+                f.write(json.dumps({"t": t, "asked_t": t, "info": {"seconds": 0.0, "api_equiv_usd": 0.0},
+                                    "problems": problems, "plan": plan, "raw": raw, "report": ""}) + "\n")
+        if self.executor.plan is None:
+            return None
+        return self.executor.tick(units, t)
+
+
 class GameAIOpponent:
     """Research runs: the human's side is handed to the game's AI planner (the one the historical battles script),
     so every condition fights the same opponent. In a field battle, every RETARGET_S it is told to attack the
@@ -406,8 +453,9 @@ class GeneralCommander:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--commander", choices=["general", "demo", "none"], default="general",
-                    help="none: the AI side keeps the game's own battle AI (research baseline)")
+    ap.add_argument("--commander", choices=["general", "script", "demo", "none"], default="general",
+                    help="none: the AI side keeps the game's own battle AI (research baseline B0); script: the "
+                         "hand-written rule general on the same primitives (baseline B1)")
     ap.add_argument("--opponent", choices=["human", "gameai"], default="human",
                     help="gameai: the human's side is handed to the game's AI planner (research runs; watch, "
                          "do not command)")
@@ -522,6 +570,8 @@ def main() -> None:
                                                  args.sieges)
                 elif args.commander == "none":
                     commander = PlannerCommander(ai) if army is not None else NoCommander(ai)
+                elif args.commander == "script":
+                    commander = ScriptedCommander(ai, b.id, board, link)
                 else:
                     commander = DemoCommander(ai)
                 opponent = GameAIOpponent(ai) if args.opponent == "gameai" else None

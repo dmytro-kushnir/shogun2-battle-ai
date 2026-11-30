@@ -7,7 +7,7 @@ AI commanding the same army?
 
 **Set-up:** as the pilot [EXP-PL1](EXP-PL1.md) (scenario SEKIP; the pilot runs count). Conditions alternated:
 **B0** `--side player --commander none --condition B0-SEKIP`, **L1** `--side player --commander general
---no-delegation --condition L1-SEKIP`; later **B1** (scripted general, [EXP-B1](EXP-B1.md)) and **L1d** (with
+--no-delegation --condition L1-SEKIP`; **B1** `--side player --commander script --condition B1-SEKIP` (scripted general, [EXP-B1](EXP-B1.md)) and **L1d** (with
 delegation). Target **8 runs per condition**.
 
 **Primary outcome:** strength difference = own minus enemy share of starting men still fighting at the end

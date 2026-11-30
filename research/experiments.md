@@ -95,11 +95,15 @@ One frozen commit (tag it: `git tag study-v1`). For every scenario, interleave:
 After each battle: the summary is written at battle end or at the next battle's start; add a line to
 [runlog.md](runlog.md).
 
-## EXP-B1 - scripted general (to build)
+## EXP-B1 - scripted general (`s2ai/scripted.py`)
+
+Player's side of Sekigahara (main runs, EXP-M-SEKIP):
 
 ```powershell
-.\.venv\Scripts\python -m s2ai.server --opponent gameai --commander script --condition B1-SC1
+.\.venv\Scripts\python.exe -m s2ai.server --lan --side player --commander script --condition B1-SEKIP
 ```
+
+AI side against the game's AI: `--opponent gameai --commander script --condition B1-<scenario>`.
 
 ## EXP-F001 - menu framing (offline, to build the switch)
 
