@@ -104,10 +104,12 @@ After each battle: the summary is written at battle end or at the next battle's 
 ## EXP-F001 - menu framing (offline, to build the switch)
 
 ```powershell
-.\.venv\Scripts\python tools\try_general.py runtime\battle-<id>.jsonl --at <t> --prompt-variant F0
+.\.venv\Scripts\python research\framing.py run --n 20     # 4 decision points x F0-F4 x 20 plans
+.\.venv\Scripts\python research\framing.py tally          # tables + Fisher vs F0
+.\.venv\Scripts\python tools\try_general.py runtime\battle-<id>.jsonl --at <t> --prompt-variant F3   # one plan, by hand
 ```
 
-20 plans per decision point and variant; tally the tasks chosen (sheet: [EXP-F001](experiments/EXP-F001.md)).
+Sheet: [EXP-F001](experiments/EXP-F001.md).
 
 ## Analysis
 

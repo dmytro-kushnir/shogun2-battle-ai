@@ -1,6 +1,6 @@
 # EXP-F001 - menu framing: does the wording of the action list steer the general?
 
-**Status:** planned.
+**Status:** tooling built (2026-11-30: `research/framing.py`, `try_general.py --prompt-variant`); a smoke run of 2 plans worked; the full run is not started.
 
 **Question:** with the same battle report, does the general's choice of task change when only the description
 of the options changes (order, name, "fallback" vs "alternative", number of options)?
@@ -28,6 +28,22 @@ Fisher across variants, Holm correction.
 
 **Cost:** about $0.03-0.05 per plan, so 5 points x 5 variants x 20 = 500 plans, about $20 API-equivalent.
 
-**Needs:** a `--prompt-variant` switch in `try_general.py` (to build).
+**Decision points (first picks, `POINTS` in `framing.py`):** P1 siege 20261121-095125 at 41.5 s (case C10),
+P2 siege 20261121-171002 at 120 s (approaching the walls), P3 20261123-153457 at 100 s (square against six heavy
+cavalry; the general delegated there), P4 field 20261121-172304 at 250 s (manoeuvring before contact).
+
+**Variants as built:** F1 moves the delegation bullet to the top of "How to answer" and the ai_* tasks to the front
+of the schema's task list; F2 renames ai_assault in prompt and schema and maps it back before validation; F3 puts
+back the wording before 106d8ac (assault and ai_assault as two equal tasks, no "fallback", no "Use assault."); F4
+drops the siege section and siege tasks in field battles and the naval section outside naval battles.
+`framing.py show <variant>` prints the exact difference.
+
+**Run:** each sample is a fresh Claude Code process (no sample sees another); variants run in a shuffled order
+within each repetition; samples go to `runtime/framing.jsonl` and a stopped run resumes.
+
+```powershell
+.\.venv\Scripts\python research\framing.py run --n 20     # 4 points x 5 variants x 20 = 400 plans, ~$24, ~1 h
+.\.venv\Scripts\python research\framing.py tally          # research/figures/framing.md
+```
 
 **Paper role:** RQ6 (framing), a table of choice shares per variant.

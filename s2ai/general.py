@@ -225,8 +225,8 @@ def find_claude() -> str:
     raise SystemExit("claude CLI not found - install Claude Code and log in (run `claude` once)")
 
 
-def system_prompt() -> str:
-    parts = [INSTRUCTIONS]
+def system_prompt(instructions: str | None = None) -> str:
+    parts = [INSTRUCTIONS if instructions is None else instructions]
     for name in ("rules.md", "strategy.md"):
         p = REPO / name
         if p.exists():
@@ -236,7 +236,11 @@ def system_prompt() -> str:
 
 class ClaudeCodeGeneral:
     def __init__(self, model: str = "sonnet", effort: str = "low", binary: str | None = None,
-                 conversation_plans: int = CONVERSATION_PLANS):
+                 conversation_plans: int = CONVERSATION_PLANS, instructions: str | None = None,
+                 schema: dict | None = None, variant: str = ""):
+        """instructions / schema replace INSTRUCTIONS / PLAN_SCHEMA (prompt-wording experiments, EXP-F001); variant
+        names that wording in the prompt file's name and in describe()."""
+        self.instructions, self.schema, self.variant = instructions, schema or PLAN_SCHEMA, variant
         self.bin = binary or find_claude()
         self.model, self.effort = model, effort
         self.conversation_plans = max(1, conversation_plans)
@@ -247,7 +251,7 @@ class ClaudeCodeGeneral:
         self.total_cost = 0.0
 
     def describe(self) -> str:
-        return f"claude-code {self.model} effort={self.effort}"
+        return f"claude-code {self.model} effort={self.effort}" + (f" prompt={self.variant}" if self.variant else "")
 
     @property
     def fresh(self) -> bool:
@@ -261,12 +265,12 @@ class ClaudeCodeGeneral:
         if "haiku" in self.model:  # no effort levels; thinking off keeps it fast
             env, effort = dict(os.environ, MAX_THINKING_TOKENS="0"), []
         # the prompt goes through a file: rules.md + strategy.md grow, and command lines are limited on Windows
-        prompt_file = REPO / "runtime" / "system_prompt.txt"
+        prompt_file = REPO / "runtime" / (f"system_prompt-{self.variant}.txt" if self.variant else "system_prompt.txt")
         prompt_file.parent.mkdir(exist_ok=True)
-        prompt_file.write_text(system_prompt(), encoding="utf-8")
+        prompt_file.write_text(system_prompt(self.instructions), encoding="utf-8")
         args = [self.bin, "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
                 "--system-prompt-file", str(prompt_file), "--model", self.model, *effort,
-                "--json-schema", json.dumps(PLAN_SCHEMA), "--tools", "", "--no-session-persistence",
+                "--json-schema", json.dumps(self.schema), "--tools", "", "--no-session-persistence",
                 "--strict-mcp-config", "--setting-sources", ""]
         self.proc = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                      stderr=subprocess.DEVNULL, cwd=str(Path.home()), env=env,

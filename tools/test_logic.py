@@ -729,6 +729,28 @@ def test_replay_marks():
     assert sum(k == "rout_ai" for _, k in got) == 1  # the same rout is marked once
 
 
+def test_framing_variants():
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "research"))
+    import framing
+    from s2ai.general import INSTRUCTIONS
+    from s2ai.plan import PLAN_SCHEMA
+    f0 = framing.variant("F0")
+    assert f0.instructions == INSTRUCTIONS and f0.schema == PLAN_SCHEMA
+    for name in framing.VARIANTS[1:]:
+        for report in ("", "SIEGE - YOU ATTACK. Castle"):
+            v = framing.variant(name, report)
+            assert v.instructions != INSTRUCTIONS or v.schema != PLAN_SCHEMA, name
+    f2 = framing.variant("F2")
+    assert "ai_assault" not in f2.instructions and framing.RENAME in f2.schema["properties"]["groups"]["items"][
+        "properties"]["task"]["enum"]
+    assert f2.to_plan({"groups": [{"task": framing.RENAME}]})["groups"][0]["task"] == "ai_assault"
+    field = framing.variant("F4", "").schema
+    assert "assault" not in field["properties"]["groups"]["items"]["properties"]["task"]["enum"]
+    assert "Sieges (" not in framing.variant("F4", "").instructions
+    assert "Sieges (" in framing.variant("F4", "SIEGE - YOU ATTACK").instructions
+    assert PLAN_SCHEMA["properties"]["groups"]["items"]["properties"]["task"]["enum"][0] == "attack"  # not mutated
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
