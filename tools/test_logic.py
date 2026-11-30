@@ -747,6 +747,26 @@ def test_notes_and_fresh_plan():
     assert "may not have started moving" not in text and "YOUR NOTES" not in text
 
 
+def test_game_ai_attack_not_resent_every_tick():
+    # B0 20261130-123806: the group's moving centre was in the order's signature, so attack_unit went out ~every tick
+    inf = [unit(10 + i, 2, -60 + 30 * i, -200, "inf", 160, "Inf_Spear_Yari_Ashigaru") for i in range(3)]
+    foes = [unit(30, 1, 0, 100), unit(31, 1, 0, 400)]
+    us = inf + foes
+    plan, _ = validate(plan_of(group([10, 11, 12], task="ai_attack", target=None)), {10, 11, 12}, {30, 31}, set(), {})
+    ex = Executor(2, TIMINGS, STATS)
+    ex.set_plan(plan, us, 0)
+    first = [o for o in ex.tick(us, 0)[1] if o["cmd"] == "ai_group"]
+    assert len(first) == 1 and first[0]["target"] == 30, first
+    sent = 0
+    for k in range(1, 40):  # 20 s of the group advancing; enemy 31 ends up nearer, the target stays 30
+        for u in inf:
+            u.y += 10
+        foes[1].y = 100 - 5 * k
+        sent += sum(1 for o in ex.tick(us, k * 0.5)[1] if o["cmd"] == "ai_group")
+    assert sent == 0, sent
+    assert [o for o in ex.tick(us, 31)[1] if o["cmd"] == "ai_group"][0]["target"] == 30  # re-sent after 30 s
+
+
 def test_player_side_and_allies():
     from s2ai import report, server
     from s2ai.general import INSTRUCTIONS, without_delegation

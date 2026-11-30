@@ -170,7 +170,7 @@ class Executor:
         self.pullback: dict[int, tuple[float, float, float, int]] = {}  # cavalry unit -> (x, y, until, target)
         self.pullbacks: list[dict] = []                         # every pull-back: {t, unit, target}
         self.shot: dict[int, str] = {}                          # ship -> shot type we last told it to load
-        self.group_issued: dict[str, tuple[str, float]] = {}    # game-AI group -> (signature, battle time sent)
+        self.group_issued: dict[str, tuple] = {}  # game-AI group -> (signature, battle time sent, target id)
         self.defend_at: dict[str, tuple[float, float]] = {}     # ai_defend group -> the point it holds
         self.assault_slot: dict[int, int] = {}                  # assaulting unit -> wall piece it climbs
         self.assault_done: dict[int, set[int]] = {}             # assaulting unit -> castle levels it is past
@@ -230,6 +230,8 @@ class Executor:
         self.defend_at = {g["name"]: (tuple(g["position"]) if g.get("position") else self.defend_at[g["name"]])
                           for g in plan["groups"] if g["task"] == "ai_defend"
                           and (g.get("position") or g["name"] in self.defend_at)}
+        # a new plan chooses targets afresh: a game-AI group keeps its last target only within one plan
+        self.group_issued = {k: (v[0], v[1], None) for k, v in self.group_issued.items()}
         for a in plan.get("abilities") or []:
             st, left = self.ability_status(a["unit"], a["ability"], t)
             if a["unit"] in game_ai:
@@ -489,16 +491,22 @@ class Executor:
             else:
                 x, y, objective = gx, gy, "attack"
             by_id = {e.id: e for e in enemies}
+            last = self.group_issued.get(g["name"])
             if g["task"] == "ai_attack" and g.get("target") in by_id:
                 target = by_id[g["target"]]
+            elif objective == "attack" and last is not None and last[2] in by_id:
+                target = by_id[last[2]]  # keep the group's target while it fights on (no re-targeting every tick)
             elif enemies:
                 target = min(enemies, key=lambda e: math.hypot(e.x - gx, e.y - gy))
             else:
                 target = None
-            sig = f"{objective}:{members}:{round(x)}:{round(y)}:{target.id if objective == 'attack' and target else ''}"
-            last = self.group_issued.get(g["name"])
+            # An attack's order does not depend on where the group stands: with the group's moving centre in the
+            # signature the order went out almost every tick (B0 20261130-123806: 560 in 530 s), re-telling the
+            # game's planner its target before it could choose its own.
+            sig = (f"{objective}:{members}:{target.id if target else ''}" if objective == "attack"
+                   else f"{objective}:{members}:{round(x)}:{round(y)}")
             if last is None or last[0] != sig or t - last[1] >= GAME_AI_REISSUE_S:
-                self.group_issued[g["name"]] = (sig, t)
+                self.group_issued[g["name"]] = (sig, t, target.id if target else None)
                 out.append({"cmd": "ai_group", "group": g["name"], "units": members, "objective": objective,
                             "x": round(x, 1), "y": round(y, 1), "radius": GAME_AI_DEFEND_RADIUS_M,
                             "target": target.id if target else None})
