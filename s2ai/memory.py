@@ -80,17 +80,26 @@ def prompt_block(mem: dict) -> str:
     return "\n".join(lines)
 
 
-def _side_shares(static: dict, state: dict, ai: int, army: int | None) -> tuple[float, float, int, int]:
-    own = enemy = own0 = enemy0 = 0
+def _side_shares(static: dict, state: dict, ai: int, army: int | None,
+                 appeared: set[int]) -> tuple[float, float, int, int]:
+    """Shares of the starting men still fighting. The starting men count every unit seen so far (`appeared`),
+    also those since dropped from the state (destroyed): debriefs 1-4 of the SEKIP series counted only the units
+    still listed, which overstated the shares late in a battle (the men counts were right)."""
+    def mine(st):
+        return st.get("alliance") == ai and (army is None or st.get("army") == army)
+
+    def theirs(st):
+        return st.get("alliance") is not None and abs(st["alliance"]) != ai
+    own = enemy = 0
     for s in state["units"]:
         st = static.get(s["id"], {})
-        al = st.get("alliance")
-        men0 = st.get("men0") or 0
         fit = s.get("men", 0) if not (s.get("rout") or s.get("shat") or s.get("gone")) else 0
-        if al == ai and (army is None or st.get("army") == army):
-            own, own0 = own + fit, own0 + men0
-        elif al is not None and abs(al) != ai:
-            enemy, enemy0 = enemy + fit, enemy0 + men0
+        if mine(st):
+            own += fit
+        elif theirs(st):
+            enemy += fit
+    own0 = sum(static.get(i, {}).get("men0") or 0 for i in appeared if mine(static.get(i, {})))
+    enemy0 = sum(static.get(i, {}).get("men0") or 0 for i in appeared if theirs(static.get(i, {})))
     return own / own0 if own0 else 0.0, enemy / enemy0 if enemy0 else 0.0, own, enemy
 
 
@@ -116,9 +125,11 @@ def debrief_text(bid: str, mem: dict, runtime: Path = RUNTIME) -> tuple[str, dic
            f"{sm.get('player', {}).get('men_start')} men, {sm.get('player', {}).get('fighting_share', 0):.0%} "
            f"still fighting.", "", "STRENGTH OVER TIME (share of starting men still fighting):"]
     next_t = 0.0
+    appeared: set[int] = set()
     for st in states:
+        appeared |= {s["id"] for s in st["units"]}
         if st["t"] >= next_t:
-            o, e, om, em = _side_shares(static, st, ai, army)
+            o, e, om, em = _side_shares(static, st, ai, army, appeared)
             out.append(f"  {st['t']:5.0f} s: yours {o:.0%} ({om} men), enemy {e:.0%} ({em} men)")
             next_t += TIMELINE_S
     # what changed on the field: armies appearing or leaving, generals falling

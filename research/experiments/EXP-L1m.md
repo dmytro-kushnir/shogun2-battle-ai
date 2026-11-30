@@ -56,8 +56,11 @@ instructions ask to keep older lessons that still hold, and the real series will
 | 1 | 20261130-174617 | ace9713 | empty (= L1) | 751 s | 25% | -0.22 | 30 | 3.98 + 0.03 | debrief not run by the server (closed before it); run by hand, 12 lessons. Since 23c9ce3 the server catches up at start |
 | 2 | 20261130-180017 | 4ae7267 | 1 battle, 12 lessons | 776 s | 27% | -0.27 | 36 | 4.62 + 0.03 | debrief by the server. The first plan cites the memory ("as the opening plan says": line at x=-500). It still sent everything at Hideaki at 530 s, although lesson 7 said his rout did not end the battle (the strength fell from 48% to 20% at 540-600 s) |
 | 3 | 20261130-181702 | 4b75b1e | 2 battles, 12 lessons | 1000 s | 11% | -0.11 | 46 | 5.31 + 0.03 | first plan: line at x=-500 and "keep reserve for 440s"; cavalry held back as a reserve at 234-281 s. Level until 480 s, behind at 540-660 s, ahead again at 780-840 s (28% vs 23%, then 27% vs 14%); Hideaki killed when cut off among our bows (544-610 s) |
+| 4 | 20261130-182955 | 348fa21 | 3 battles, 12 lessons | 934 s | 0% | +0.02 | 50 | 5.87 + 0.03 | every enemy unit routing at the end, but ours too except one samurai unit (52 men), so the summary says "left unfinished" (both sides under 10%). ahead of the enemy from 240 s to 600 s; Ieyasu routed at 924 s |
 
 Battle 20261130-181025 (572 s) is not part of the series: the game recorded it, but no server was attached (no meta, plans or orders), so the game's AI commanded the army.
+
+**Protocol deviation (after battle 4, commit below):** the debrief's strength timeline counted the starting men of the units still listed in the state only, so late in a battle it overstated both shares (battle 4 at 900 s: "yours 10% (52 men)" for 2%). The men counts were right. Fixed before the debrief of battle 5; debriefs 1-4 stay as written.
 
 Started before the SEKIP series was complete (the author's choice). That does not touch the series: the memory is
 used only with `--memory`.
