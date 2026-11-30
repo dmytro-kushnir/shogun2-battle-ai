@@ -242,7 +242,7 @@ class Executor:
                 problems.append(f"ability {a['ability']} on {a['unit']}: {st}"
                                 + (f", {left:.0f}s" if left else "") + "; not sent")
         by_id = {u.id: u for u in units}
-        enemies = [u for u in units if u.alliance != self.ai and u.fighting_fit]
+        enemies = [u for u in units if abs(u.alliance) != self.ai and u.fighting_fit]
         ecx = sum(e.x for e in enemies) / len(enemies) if enemies else 0.0
         ecy = sum(e.y for e in enemies) / len(enemies) if enemies else 0.0
         for g in plan["groups"]:
@@ -517,7 +517,7 @@ class Executor:
             return [], []
         self.now = t
         ours = [u for u in units if u.alliance == self.ai and u.fighting_fit]
-        enemies = [u for u in units if u.alliance != self.ai and u.fighting_fit]
+        enemies = [u for u in units if abs(u.alliance) != self.ai and u.fighting_fit]
         by_id = {u.id: u for u in units}
         orders, take = [], []
         for u in ours:

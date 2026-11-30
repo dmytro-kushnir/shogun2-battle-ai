@@ -62,6 +62,12 @@ def pretty_type(t: str) -> str:
 # 20-25% (naval battles 175931 and 190434, 17 ships lost), with most of the crew alive: the number is not a
 # fraction of what a ship can take.
 SHIP_HULL_DANGER = 0.15
+# Allied armies we do not command (playing the player's side of a historical battle: the game and its script keep
+# the allies, who may change sides) carry alliance -ai: on our side for morale, never ours to order, never enemies.
+
+
+def is_enemy(u, ai: int) -> bool:
+    return abs(u.alliance) != ai
 NOTES_SHOWN = 5     # the general's last notes shown in the report
 PLAN_FRESH_S = 6.0  # a plan younger than this may not show in movement yet (orders take a few seconds to start)
 
@@ -551,7 +557,7 @@ def unit_types_section(units: list[U], ai: int, stats: dict[str, dict]) -> list[
     """One line per unit type on the field with its stats from the game's database."""
     count: dict[str, list[int]] = {}
     for u in units:
-        if u.alive:
+        if u.alive and u.alliance >= 0:
             count.setdefault(u.type, [0, 0])[0 if u.alliance == ai else 1] += 1
     lines = []
     for t, (mine, theirs) in sorted(count.items(), key=lambda kv: (-kv[1][0], kv[0])):
@@ -631,7 +637,8 @@ def build(static: dict[int, dict], state: dict, ai: int, events: list[dict], pla
     risk = morale.assess(units) if morale is not None else {}
     mtag = lambda u: tag(risk, u.id)
     ours = [u for u in units if u.alliance == ai and u.alive]
-    theirs = [u for u in units if u.alliance != ai and u.alive]
+    theirs = [u for u in units if is_enemy(u, ai) and u.alive]
+    allies = [u for u in units if u.alliance == -ai and u.alive]
     fit_theirs = [e for e in theirs if e.fighting_fit]
     out = []
     t = state.get("t", 0)
@@ -694,6 +701,16 @@ def build(static: dict[int, dict], state: dict, ai: int, events: list[dict], pla
     for e in sorted(theirs, key=lambda e: math.hypot(e.x - ox, e.y - oy)):
         wall = " | ON THE CASTLE (cavalry cannot reach it)" if their_forts and on_castle(e, their_forts) else ""
         out.append(unit_line(e, [u for u in ours if u.fighting_fit], show_nearest=False, extra=mtag(e) + wall))
+    if allies:
+        fit_allies = [a for a in allies if a.fighting_fit]
+        cx, cy = centre(fit_allies or allies)
+        out.append("")
+        out.append(f"ALLIED ARMIES ({len(fit_allies)} fighting units, {sum(a.men for a in fit_allies)} men, centre "
+                   f"({cx:.0f},{cy:.0f})): the game commands them, not you - you cannot give them orders or put "
+                   "them in groups. Allies in this battle may hold back or change sides: do not build your plan on "
+                   "them, and watch them.")
+        for a in sorted(allies, key=lambda a: math.hypot(a.x - ox, a.y - oy)):
+            out.append(unit_line(a, fit_theirs, show_nearest=True, extra=mtag(a)))
     if morale is not None:
         out.append("")
         out.append("(morale risk: an estimate from losses, flanks, local numbers, the general and routing friends - "
@@ -704,7 +721,8 @@ def build(static: dict[int, dict], state: dict, ai: int, events: list[dict], pla
     if gone or destroyed:
         out.append("")
         out.append("OUT OF THE FIGHT (do not give them orders): " + ", ".join(
-            [f"{u.id} {'yours' if u.alliance == ai else 'enemy'}" for u in gone]
+            [f"{u.id} {'yours' if u.alliance == ai else 'allied' if u.alliance == -ai else 'enemy'}"
+             for u in gone]
             + [f"{sid} {'yours' if static[sid]['alliance'] == ai else 'enemy'} (destroyed)" for sid in destroyed]))
     if events:
         out.append("")

@@ -747,6 +747,38 @@ def test_notes_and_fresh_plan():
     assert "may not have started moving" not in text and "YOUR NOTES" not in text
 
 
+def test_player_side_and_allies():
+    from s2ai import report, server
+    from s2ai.general import INSTRUCTIONS, without_delegation
+    from s2ai.plan import PLAN_SCHEMA
+    start = {"armies": [{"alliance": 1, "army": 1, "handicap": -2}, {"alliance": 1, "army": 3, "handicap": 2},
+                        {"alliance": 2, "army": 1, "handicap": 2}]}
+    assert server.player_army(start) == (1, 1)
+    static = {10001: {"id": 10001, "alliance": 1, "army": 1, "type": "Inf_Spear_Yari_Ashigaru", "men0": 160},
+              10002: {"id": 10002, "alliance": 1, "army": 3, "type": "Inf_Spear_Yari_Ashigaru", "men0": 160},
+              20001: {"id": 20001, "alliance": 2, "army": 1, "type": "Inf_Spear_Yari_Ashigaru", "men0": 160}}
+    server.mark_allies(static, 1, 1)
+    assert static[10002]["alliance"] == -1 and static[10001]["alliance"] == 1 and static[20001]["alliance"] == 2
+    state = {"t": 100, "phase": "conflict", "units": [{"id": 10001, "x": 0, "y": 0, "men": 160},
+                                                       {"id": 10002, "x": 50, "y": 0, "men": 160},
+                                                       {"id": 20001, "x": 0, "y": 300, "men": 160}]}
+    text, units = report.build(static, state, 1, [], None, None)
+    assert "ALLIED ARMIES" in text and "Enemy: 1 fighting units" in text, text
+    enemy_part = text.split("ENEMY UNITS")[1].split("ALLIED")[0]
+    assert "10002" not in enemy_part and "20001" in enemy_part
+    ex = Executor(1, {}, {})
+    plan, problems = validate({"intent": "x", "reasoning": "", "abilities": [], "next_plan_in_s": 8,
+                               "groups": [{"name": "a", "units": [10001, 10002], "task": "attack",
+                                           "target": 10002}]},
+                              {u.id for u in units if u.alliance == 1},
+                              {u.id for u in units if report.is_enemy(u, 1)})
+    assert plan["groups"] == [] or 10002 not in plan["groups"][0]["units"], plan  # allies: not ours, not targets
+    ins, schema = without_delegation(INSTRUCTIONS, PLAN_SCHEMA)
+    assert "ai_" not in ins and not any(t.startswith("ai_") for t in
+                                        schema["properties"]["groups"]["items"]["properties"]["task"]["enum"])
+    assert "ai_attack" in PLAN_SCHEMA["properties"]["groups"]["items"]["properties"]["task"]["enum"]  # untouched
+
+
 def test_framing_variants():
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "research"))
     import framing

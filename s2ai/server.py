@@ -62,6 +62,24 @@ def guess_ai_alliance(start: dict) -> int:
     return 2
 
 
+def player_army(start: dict) -> tuple[int, int] | None:
+    """(alliance, army) of the human player's army: the army whose handicap no other army shares (see
+    guess_ai_alliance); None if that is not clear."""
+    armies = [a for a in start["armies"] if a.get("handicap") is not None]
+    hs = [a["handicap"] for a in armies]
+    human = [a for a in armies if hs.count(a["handicap"]) == 1]
+    if len(human) == 2 and len(armies) == 2:
+        human = [min(armies, key=lambda a: a["handicap"])]
+    return (human[0]["alliance"], human[0]["army"]) if len(human) == 1 else None
+
+
+def mark_allies(static: dict[int, dict], ai: int, army: int) -> None:
+    """Units of our alliance outside the army we command become alliance -ai (allies, see report.is_enemy)."""
+    for st in static.values():
+        if st.get("alliance") == ai and st.get("army") != army:
+            st["alliance"] = -ai
+
+
 FORWARD_SHARE = 1 / 3   # of the fighting units, for a plan to count as going forward
 FORWARD_M = 60.0        # a move this much closer to the enemy's centre counts as an advance
 
@@ -71,7 +89,7 @@ def goes_forward(plan: dict, units, ai: int, siege_attack: bool = False) -> bool
     a move that takes the group FORWARD_M closer to the enemy's centre)? Attacking a castle, moves do not count:
     siege 20261113-195645 marched columns to staging points for 18 minutes and never climbed."""
     ours = {u.id: u for u in units if u.alliance == ai and u.fighting_fit}
-    theirs = [u for u in units if u.alliance != ai and u.fighting_fit]
+    theirs = [u for u in units if abs(u.alliance) != ai and u.fighting_fit]
     if not ours or not theirs:
         return False
     ex, ey = report.centre(theirs)
@@ -111,7 +129,7 @@ class DemoCommander:
         self.next_at = state["t"] + self.RETARGET_S
         units = report.merge(battle.static, state)
         ours = [u for u in units if u.alliance == self.ai and u.fighting_fit]
-        enemies = [u for u in units if u.alliance != self.ai and u.fighting_fit]
+        enemies = [u for u in units if abs(u.alliance) != self.ai and u.fighting_fit]
         if not ours or not enemies:
             return None
         orders = [{"cmd": "attack", "unit": u.id, "target": min(enemies, key=lambda e: report.dist(u, e)).id,
@@ -131,6 +149,30 @@ class NoCommander:
             return None
         self.sent = True
         return [], []
+
+
+class PlannerCommander:
+    """Baseline B0 when we play the player's side: the player's army (only it, not the allies) is handed to one
+    game-AI planner that attacks the enemy unit nearest to it, re-sent every GAME_AI_REISSUE_S by the executor."""
+
+    def __init__(self, ai_alliance: int):
+        self.ai = ai_alliance
+        self.executor = Executor(ai_alliance, ability_timings(), unit_stats())
+        self.members: set[int] = set()
+
+    def decide(self, battle) -> tuple[list[int], list[dict]] | None:
+        if battle.state is None or not conflict(battle):
+            return None
+        units = report.merge(battle.static, battle.state)
+        ours = {u.id for u in units if u.alliance == self.ai and u.fighting_fit}
+        if ours != self.members:
+            self.members = ours
+            plan, _ = validate({"intent": "the game's AI attacks", "reasoning": "", "abilities": [],
+                                "next_plan_in_s": 30, "groups": [{"name": "army", "units": sorted(ours),
+                                                                  "task": "ai_attack", "target": None}]},
+                               ours, {u.id for u in units if abs(u.alliance) != self.ai})
+            self.executor.set_plan(plan, units, battle.state["t"])
+        return self.executor.tick(units, battle.state["t"])
 
 
 class GameAIOpponent:
@@ -252,7 +294,7 @@ class GeneralCommander:
             self.board.note(f"t={t:.0f}s usage limit reset: asking the general again")
         # nothing to command (or nobody left to fight): no point asking the model
         armies_up = any(u.alliance == self.ai and u.fighting_fit for u in units) and \
-            any(u.alliance != self.ai and u.fighting_fit for u in units)
+            any(abs(u.alliance) != self.ai and u.fighting_fit for u in units)
         if not self.busy and not self.paused_until and armies_up and conflict(battle) and t >= self.next_plan_t:
             self._ask(battle, units, t)
         if self.handed_back:
@@ -301,7 +343,7 @@ class GeneralCommander:
             self.board.note(f"t={t:.0f}s the general takes command again")
             self.handed_back = False
         ours = {u.id for u in units if u.alliance == self.ai}
-        enemies = {u.id for u in units if u.alliance != self.ai}
+        enemies = {u.id for u in units if abs(u.alliance) != self.ai}
         forts = {f["id"] for f in report.fortifications(battle.buildings)}
         by_id = {u.id: self.abilities.get(u.type, []) for u in units if u.alliance == self.ai}
         plan, problems = validate(raw, ours, enemies, forts, by_id)
@@ -330,7 +372,7 @@ class GeneralCommander:
 
     def _far_apart(self, units) -> bool:
         ours = [u for u in units if u.alliance == self.ai and u.fighting_fit]
-        theirs = [u for u in units if u.alliance != self.ai and u.fighting_fit]
+        theirs = [u for u in units if abs(u.alliance) != self.ai and u.fighting_fit]
         return bool(ours and theirs) and min(report.dist(a, b) for a in ours for b in theirs) > FAR_M
 
     def _failed(self, info: dict, t: float) -> None:
@@ -382,11 +424,20 @@ def main() -> None:
     ap.add_argument("--sieges", choices=["claude", "game"], default="claude",
                     help="who commands sieges: the general (default) or the game's own AI (--sieges game)")
     ap.add_argument("--ai-alliance", type=int, help="alliance index (1-based) the server commands")
+    ap.add_argument("--side", choices=["ai", "player"], default="ai",
+                    help="player: command the human player's army instead of the AI side (research runs on "
+                         "historical battles); allied armies stay with the game, the enemy is the game's own "
+                         "battle AI. The human watches and does not command")
+    ap.add_argument("--no-delegation", action="store_true",
+                    help="the general cannot hand groups to the game's AI (no ai_* tasks in prompt or schema)")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--lan", action="store_true",
                     help="let other devices on the local network open the map (read-only, no password)")
     ap.add_argument("--no-browser", action="store_true", help="do not open the live map")
     args = ap.parse_args()
+    if args.side == "player" and args.opponent == "gameai":
+        ap.error("--side player fights the game's own battle AI: leave out --opponent gameai (it would hand the "
+                 "enemy to the weaker planner)")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", datefmt="%H:%M:%S")
 
     board = Board()
@@ -402,8 +453,12 @@ def main() -> None:
     general = None
     if args.commander == "general":
         from .general import ClaudeCodeGeneral
+        from .general import INSTRUCTIONS, without_delegation
+        from .plan import PLAN_SCHEMA
+        ins, schema = without_delegation(INSTRUCTIONS, PLAN_SCHEMA) if args.no_delegation else (None, None)
         general = ClaudeCodeGeneral(model=args.model, effort=args.effort,
-                                    conversation_plans=args.conversation_plans)
+                                    conversation_plans=args.conversation_plans, instructions=ins, schema=schema,
+                                    variant="nodeleg" if args.no_delegation else "")
         log.info("general: %s", general.describe())
 
     threading.Thread(target=unit_icons, daemon=True).start()  # unit pictures for the map, made once
@@ -416,6 +471,7 @@ def main() -> None:
     commander = None
     opponent = None
     battle_id = None
+    army = None  # --side player: the army we command (the rest of our alliance are allies)
     take: list[int] = []
     last_write = 0.0
     last_tick = -1
@@ -451,13 +507,21 @@ def main() -> None:
                 if battle_id != b.id:
                     write_summary(battle_id)  # the last battle was left without a battle_end
                 ai = args.ai_alliance or guess_ai_alliance(msg)
+                army = None
+                if args.side == "player":
+                    pa = player_army(msg)
+                    if pa is None:
+                        log.error("--side player: cannot tell the player's army; commanding the AI side")
+                    else:
+                        ai, army = pa
+                        mark_allies(b.static, ai, army)
                 battle_id, take, link.say = b.id, [], None
                 if general is not None:
                     general.close()  # a fresh conversation per battle
                     commander = GeneralCommander(ai, general, b.id, board, link, args.min_plan_s, args.far_plan_s,
                                                  args.sieges)
                 elif args.commander == "none":
-                    commander = NoCommander(ai)
+                    commander = PlannerCommander(ai) if army is not None else NoCommander(ai)
                 else:
                     commander = DemoCommander(ai)
                 opponent = GameAIOpponent(ai) if args.opponent == "gameai" else None
@@ -469,7 +533,8 @@ def main() -> None:
                              timings=ability_timings())
                 # for the history view: which side we commanded, and with what
                 (link.runtime / f"meta-{b.id}.json").write_text(json.dumps({
-                    "ai": ai, "general": desc, "commander": args.commander, "opponent": args.opponent,
+                    "ai": ai, "army": army, "side": args.side, "general": desc, "commander": args.commander,
+                    "opponent": args.opponent, "no_delegation": args.no_delegation,
                     "condition": args.condition, "commit": code_commit,
                     "settings": {k: getattr(args, k) for k in ("model", "effort", "conversation_plans",
                                                                 "min_plan_s", "far_plan_s", "sieges")}}))
@@ -486,6 +551,8 @@ def main() -> None:
                 write_summary(battle_id)
         b = link.battle
         if b is not None and commander is not None and b.id == battle_id and not b.ended and b.state is not None:
+            if army is not None:
+                mark_allies(b.static, commander.ai, army)  # reinforcements of allied armies too
             if b.state["tick"] != last_tick:
                 last_tick = b.state["tick"]
                 try:

@@ -45,7 +45,7 @@ def summarize(bid: str, runtime: Path = RUNTIME, extra: dict | None = None) -> d
         if m.get("type") in ("battle_start", "units"):
             for u in m.get("units", []):
                 static.setdefault(u["id"], u)
-    ai = meta.get("ai")
+    ai, army = meta.get("ai"), meta.get("army")
     if not ai:
         from .server import guess_ai_alliance
         start = next((m for m in msgs if m.get("type") == "battle_start"), None)
@@ -58,7 +58,10 @@ def summarize(bid: str, runtime: Path = RUNTIME, extra: dict | None = None) -> d
             first_men.setdefault(u["id"], u.get("men") or 0)
 
     def side(mine: bool) -> dict:
-        ids = [i for i, s in static.items() if (s.get("alliance") == ai) == mine]
+        # playing the player's side, allied armies (not commanded; they may change sides) count for neither
+        ids = [i for i, s in static.items()
+               if (s.get("alliance") == ai and (army is None or s.get("army") == army) if mine
+                   else s.get("alliance") != ai)]
         men0 = sum(static[i].get("men0") or first_men.get(i, 0) for i in ids)
         alive = fit = lost = 0
         for i in ids:

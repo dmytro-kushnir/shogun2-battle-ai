@@ -209,6 +209,29 @@ How to answer:
 """
 
 
+DELEGATION_BULLET = "\n- The game's own battle AI can also run a group for you:"
+DELEGATION_SIEGE = (" ai_assault (the game's own battle AI storms with the group, mostly through a\n  gate) is only a "
+                    "fallback for a group whose assault has clearly failed after the battle started; during\n  "
+                    "deployment nothing moves, so that is no reason to switch.")
+
+
+def without_delegation(instructions: str, schema: dict) -> tuple[str, dict]:
+    """The prompt and plan schema with no way to hand groups to the game's AI (research condition L1; L1d keeps
+    it): the delegation bullet, the siege fallback sentence and the ai_* tasks are taken out."""
+    import copy
+    i = instructions.index(DELEGATION_BULLET)
+    j = instructions.index("\n- ", i + 1)
+    ins = instructions[:i] + instructions[j:]
+    assert ins.count(DELEGATION_SIEGE) == 1, "INSTRUCTIONS changed: update DELEGATION_SIEGE"
+    ins = ins.replace(DELEGATION_SIEGE, "")
+    schema = copy.deepcopy(schema)
+    task = schema["properties"]["groups"]["items"]["properties"]["task"]
+    task["enum"] = [t for t in task["enum"] if not t.startswith("ai_")]
+    d = task["description"]
+    task["description"] = d[:d.index("; ai_assault: hand")] + "." + d[d.index(" Not for ships"):]
+    return ins, schema
+
+
 def find_claude() -> str:
     local = Path.home() / ".local" / "bin" / "claude.exe"  # where the native installer puts it
     found = shutil.which("claude")

@@ -43,8 +43,8 @@ class MoraleTracker:
         out = {}
         for u in fit:
             score, why = 0, []
-            friends = [f for f in fit if f.alliance == u.alliance]
-            enemies = [e for e in fit if e.alliance != u.alliance]
+            friends = [f for f in fit if abs(f.alliance) == abs(u.alliance)]  # -ai: allied armies
+            enemies = [e for e in fit if abs(e.alliance) != abs(u.alliance)]
             # losses: overall, and how fast right now
             if u.men0:
                 lost = 1 - u.men / u.men0
@@ -78,14 +78,14 @@ class MoraleTracker:
                     score, why = score + 1, why + [f"outnumbered {ratio:.1f}:1 here"]
             # the general
             if not u.general:
-                gens = [g for g in units if g.alliance == u.alliance and g.general]
+                gens = [g for g in units if abs(g.alliance) == abs(u.alliance) and g.general]
                 alive = [g for g in gens if g.fighting_fit]
                 if gens and not alive:
                     score, why = score + 2, why + ["general dead or routed"]
                 elif alive and min(dist(u, g) for g in alive) > GENERAL_RANGE_M:
                     score, why = score + 1, why + ["general far away"]
             # friends breaking next to it
-            routing = sum(1 for f in units if f.alliance == u.alliance and f.alive and f.routing
+            routing = sum(1 for f in units if abs(f.alliance) == abs(u.alliance) and f.alive and f.routing
                           and dist(u, f) < ROUT_NEAR_M)
             if routing:
                 score, why = score + min(2, routing), why + [f"{routing} friendly unit{'s' if routing > 1 else ''} "

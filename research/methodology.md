@@ -57,15 +57,23 @@ planner opponent, so this difference does not bias the comparison, but it must b
 
 | ID | Server flags | Commanded side |
 |---|---|---|
-| **B0** | `--commander none` | the game's built-in battle AI (baseline) |
-| **L1** | `--commander general` | LLM general, full system (Sonnet, effort low) |
+| **B0** | `--commander none` | the game's built-in battle AI (baseline); with `--side player` the player's army is handed to one game-AI planner |
+| **L1** | `--commander general --no-delegation` | LLM general, full system (Sonnet, effort low), no handing groups to the game's AI |
+| **L1d** | `--commander general` | as L1 with delegation (ai_* tasks); battle 20261130-121929 handed 25 of 27 units to the game's AI for the decisive fight |
 | **L2** | `--commander general` + reflexes off | ablation: plans carried out literally, no executor reflexes *(switch to build)* |
 | **L3** | `--commander general` + no game data | ablation: report without unit stats and matchups *(switch to build)* |
 | **L4h / L4o** | `--model haiku` / `--model opus` | model size |
 | **B1** | `--commander script` | rule general on the same primitives and plan format *(to build, EXP-B1)* |
 | **L5** | `--commander general` + minimal prompt | ablation: game rules and primitives only, no tactical advice or warnings *(switch to build)* |
 
-All conditions add `--opponent gameai --condition <ID>-<scenario>`.
+All conditions add `--condition <ID>-<scenario>` and either `--opponent gameai` (we command the AI side; the
+human's side goes to a game-AI planner) or `--side player` (historical battles: we command the human player's
+army only, its allied armies stay with the game and the battle script, the enemy is the game's own battle AI).
+
+Pilot decision (2026-11-30): historical Sekigahara, `--side player` (scenario SEKI-P). On the AI side (SEKI) both
+B0 and L1d won by a wide margin against the planner opponent (68% / 74% of men left against 1% / 0%), a ceiling
+that win rate cannot separate; the player's side is outnumbered (19 units vs 25 at contact) and its allies are
+scripted to hold back or change sides, and it fights the stronger built-in AI.
 
 ## 4. Scenarios
 
