@@ -211,6 +211,7 @@ class GeneralCommander:
         self.busy = False
         self.next_plan_t = 0.0
         self.plan_t = 0.0
+        self.notes: list[tuple[float, str]] = []  # (battle time, note) the general left for its next plans
         self.forward_t: float | None = None  # when a plan last sent a real share of the army forward
         self.plans = 0
         self.plan_log = link.runtime / f"plans-{battle_id}.jsonl"
@@ -276,7 +277,8 @@ class GeneralCommander:
                                ability_state=lambda uid, a: self.executor.ability_text(uid, a, t),
                                unit_stats=self.stats, unit_note=self.executor.unit_note,
                                static_info=getattr(self.general, "fresh", True),
-                               idle_s=t - self.forward_t if self.forward_t is not None else None)
+                               idle_s=t - self.forward_t if self.forward_t is not None else None,
+                               notes=self.notes)
         self.busy = True
         self.board.note(f"t={t:.0f}s asking the general…")
 
@@ -309,6 +311,8 @@ class GeneralCommander:
             self.forward_t = t
         self.plan_t = t
         self.plans += 1
+        if plan.get("note"):
+            self.notes.append((t, plan["note"]))
         wait = max(plan["next_plan_in_s"], self.min_plan_s)
         if self.far_plan_s and self._far_apart(units):
             wait = max(wait, self.far_plan_s)

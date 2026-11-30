@@ -11,7 +11,7 @@ BUILDING_TASKS = {"garrison", "climb", "attack_building"}
 PLAN_SCHEMA = {
     "type": "object",
     "additionalProperties": False,
-    "required": ["intent", "reasoning", "groups", "abilities", "next_plan_in_s"],
+    "required": ["intent", "reasoning", "groups", "abilities", "next_plan_in_s", "note"],
     "properties": {
         "intent": {"type": "string", "description": "One short sentence: what the army does now (shown in game)."},
         "reasoning": {"type": "string", "description": "Brief: what you see and why this plan (2-4 sentences)."},
@@ -85,8 +85,13 @@ PLAN_SCHEMA = {
             },
         },
         "next_plan_in_s": {"type": "integer", "description": "When to look again (4-30 s); sooner if things change."},
+        "note": {"type": "string",
+                 "description": "One short sentence to your next plans: what you are trying, what to watch for, "
+                                "what did not work. Shown back to you under YOUR NOTES (the last 5), also after "
+                                "the conversation restarts."},
     },
 }
+NOTE_CHARS = 200
 
 
 def validate(plan: dict, ours: set[int], enemies: set[int],
@@ -178,6 +183,7 @@ def validate(plan: dict, ours: set[int], enemies: set[int],
         "groups": groups,
         "abilities": abilities,
         "next_plan_in_s": int(min(30, max(4, _num(plan.get("next_plan_in_s")) or 8))),
+        "note": str(plan.get("note") or "")[:NOTE_CHARS],
     }
     return clean, problems
 

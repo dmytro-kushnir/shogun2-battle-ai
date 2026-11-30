@@ -62,6 +62,8 @@ def pretty_type(t: str) -> str:
 # 20-25% (naval battles 175931 and 190434, 17 ships lost), with most of the crew alive: the number is not a
 # fraction of what a ship can take.
 SHIP_HULL_DANGER = 0.15
+NOTES_SHOWN = 5     # the general's last notes shown in the report
+PLAN_FRESH_S = 6.0  # a plan younger than this may not show in movement yet (orders take a few seconds to start)
 
 # The general held every unit for the first 260 s of field battle 20261113-191107 and lost; players find an
 # idle opponent dull. After this long without a plan that sends a real share of the army forward the report
@@ -602,13 +604,15 @@ def build(static: dict[int, dict], state: dict, ai: int, events: list[dict], pla
           plan_age_s: float | None, buildings: dict[int, dict] | None = None, terrain=None,
           morale=None, abilities: dict[str, list[str]] | None = None,
           ability_state=None, unit_stats: dict[str, dict] | None = None, unit_note=None,
-          static_info: bool = True, idle_s: float | None = None) -> tuple[str, list[U]]:
+          static_info: bool = True, idle_s: float | None = None,
+          notes: list[tuple[float, str]] | None = None) -> tuple[str, list[U]]:
     """abilities: {unit type: usable special abilities} (gamedata.unit_abilities); ability_state(unit id, ability)
     -> text with its state, e.g. "rally (ready)" (Executor.ability_text); unit_stats: {unit type: stats}
     (gamedata.unit_stats); unit_note(unit id) -> extra text for our unit's line (what the executor does with it).
     static_info: include what does not change in a battle (unit type stats, ability descriptions) - the general
     keeps it in its conversation, so it is only needed when a conversation starts. idle_s: seconds since the
-    general's plans last sent a real share of the army forward (None = not tracked)."""
+    general's plans last sent a real share of the army forward (None = not tracked). notes: (battle time, text) the
+    general left for its next plans, oldest first (the last NOTES_SHOWN are shown)."""
     units = merge(static, state)
     abilities = abilities or {}
     for u in units:  # ships: gun range from the game's database (the engine does not report it)
@@ -705,9 +709,16 @@ def build(static: dict[int, dict], state: dict, ai: int, events: list[dict], pla
     if events:
         out.append("")
         out.append("RECENT EVENTS: " + "; ".join(f"t={e.get('tick', 0) * 0.5:.0f}s {e.get('name')}" for e in events[-8:]))
+    if notes:
+        out.append("")
+        out.append("YOUR NOTES (what you told your next plans, oldest first):")
+        out += [f"  t={nt:.0f}s {text}" for nt, text in notes[-NOTES_SHOWN:]]
     if plan:
         out.append("")
-        out.append(f"YOUR CURRENT PLAN (given {plan_age_s or 0:.0f}s ago): {plan['intent']}")
+        age = plan_age_s or 0
+        fresh = (f" - only {age:.0f}s: units may not have started moving on it yet; that is not a failed order"
+                 if age < PLAN_FRESH_S else "")
+        out.append(f"YOUR CURRENT PLAN (given {age:.0f}s ago{fresh}): {plan['intent']}")
         for g in plan["groups"]:
             what = {"attack": f"attack {g['target']}", "move": f"move to {g['position']}",
                     "hold": f"hold at {g['position'] or 'current place'}", "withdraw": "withdraw",

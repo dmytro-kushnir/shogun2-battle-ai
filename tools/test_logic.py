@@ -729,6 +729,24 @@ def test_replay_marks():
     assert sum(k == "rout_ai" for _, k in got) == 1  # the same rout is marked once
 
 
+def test_notes_and_fresh_plan():
+    from s2ai import report
+    static = {1: {"id": 1, "alliance": 1, "type": "Inf_Spear_Yari_Ashigaru", "men0": 160},
+              9: {"id": 9, "alliance": 2, "type": "Inf_Spear_Yari_Ashigaru", "men0": 160}}
+    state = {"t": 100, "phase": "conflict", "units": [{"id": 1, "x": 0, "y": 0, "men": 160},
+                                                       {"id": 9, "x": 0, "y": 300, "men": 160}]}
+    raw = {"intent": "hold", "reasoning": "r", "groups": [{"name": "a", "units": [1], "task": "hold"}],
+           "abilities": [], "next_plan_in_s": 8, "note": "x" * 500}
+    plan, _ = validate(raw, {1}, {9})
+    assert len(plan["note"]) == 200
+    notes = [(float(t), f"note {t}") for t in range(7)]
+    text, _ = report.build(static, state, 1, [], plan, 3.0, notes=notes)
+    assert "YOUR NOTES" in text and "note 6" in text and "note 1" not in text, text  # the last 5 only
+    assert "may not have started moving" in text
+    text, _ = report.build(static, state, 1, [], plan, 20.0)
+    assert "may not have started moving" not in text and "YOUR NOTES" not in text
+
+
 def test_framing_variants():
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "research"))
     import framing
