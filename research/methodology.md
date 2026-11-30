@@ -64,6 +64,7 @@ planner opponent, so this difference does not bias the comparison, but it must b
 | **L3** | `--commander general` + no game data | ablation: report without unit stats and matchups *(switch to build)* |
 | **L4h / L4o** | `--model haiku` / `--model opus` | model size |
 | **B1** | `--commander script` | rule general on the same primitives and plan format (`s2ai/scripted.py`, EXP-B1) |
+| **L1m** | `--commander general --no-delegation --memory NAME` | L1 plus lessons it rewrites after each battle on the same field (`s2ai/memory.py`, EXP-L1m) |
 | **L5** | `--commander general` + minimal prompt | ablation: game rules and primitives only, no tactical advice or warnings *(switch to build)* |
 
 All conditions add `--condition <ID>-<scenario>` and either `--opponent gameai` (we command the AI side; the

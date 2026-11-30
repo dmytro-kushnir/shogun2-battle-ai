@@ -268,6 +268,7 @@ class ClaudeCodeGeneral:
         names that wording in the prompt file's name and in describe()."""
         self.instructions, self.schema, self.variant = instructions, schema or PLAN_SCHEMA, variant
         self.appendix = appendix
+        self.memory = ""  # L1m: lessons from earlier battles on this field (memory.py), after the system prompt
         self.bin = binary or find_claude()
         self.model, self.effort = model, effort
         self.conversation_plans = max(1, conversation_plans)
@@ -294,7 +295,8 @@ class ClaudeCodeGeneral:
         # the prompt goes through a file: rules.md + strategy.md grow, and command lines are limited on Windows
         prompt_file = REPO / "runtime" / (f"system_prompt-{self.variant}.txt" if self.variant else "system_prompt.txt")
         prompt_file.parent.mkdir(exist_ok=True)
-        prompt_file.write_text(system_prompt(self.instructions, self.appendix), encoding="utf-8")
+        text = system_prompt(self.instructions, self.appendix)
+        prompt_file.write_text(text + ("\n\n" + self.memory if self.memory else ""), encoding="utf-8")
         args = [self.bin, "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
                 "--system-prompt-file", str(prompt_file), "--model", self.model, *effort,
                 "--json-schema", json.dumps(self.schema), "--tools", "", "--no-session-persistence",

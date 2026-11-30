@@ -28,7 +28,7 @@ import time
 import webbrowser
 from pathlib import Path
 
-from . import report
+from . import memory, report
 from .executor import Executor
 from .gamedata import Shogun2Assets, ability_icons, ability_timings, unit_abilities, unit_icons, unit_stats
 from .link import GameLink
@@ -481,11 +481,16 @@ def main() -> None:
                          "battle AI. The human watches and does not command")
     ap.add_argument("--no-delegation", action="store_true",
                     help="the general cannot hand groups to the game's AI (no ai_* tasks in prompt or schema)")
+    ap.add_argument("--memory", metavar="NAME",
+                    help="condition L1m: the general reads its lessons from runtime/memory-NAME.json before each "
+                         "battle and rewrites them after it (s2ai/memory.py); one NAME per battle set-up")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--lan", action="store_true",
                     help="let other devices on the local network open the map (read-only, no password)")
     ap.add_argument("--no-browser", action="store_true", help="do not open the live map")
     args = ap.parse_args()
+    if args.memory and args.commander != "general":
+        ap.error("--memory needs --commander general")
     if args.side == "player" and args.opponent == "gameai":
         ap.error("--side player fights the game's own battle AI: leave out --opponent gameai (it would hand the "
                  "enemy to the weaker planner)")
@@ -542,6 +547,9 @@ def main() -> None:
             sm = summarize(bid, link.runtime, extra)
             if sm:
                 (link.runtime / f"summary-{bid}.json").write_text(json.dumps(sm, indent=1), encoding="utf-8")
+            if sm and final and args.memory and general is not None and sm.get("plans", 0) >= 3:
+                log.info("memory %s: debriefing battle %s (the general rewrites its lessons; wait)", args.memory, bid)
+                memory.debrief(bid, args.memory, args.model, args.effort, link.runtime)
             if sm and final:
                 log.info("battle %s: %s after %d s; AI kept %.0f%% of its men fighting, the player %.0f%%; "
                          "%d plans, ~$%.2f API-equivalent", bid, sm["result"], sm["duration_s"],
@@ -575,6 +583,11 @@ def main() -> None:
                 battle_id, take, link.say = b.id, [], None
                 if general is not None:
                     general.close()  # a fresh conversation per battle
+                    if args.memory:
+                        mem = memory.load(args.memory, link.runtime)
+                        general.memory = memory.prompt_block(mem)
+                        log.info("memory %s: %d earlier battle(s), %d lessons", args.memory, len(mem["battles"]),
+                                 len(mem["lessons"]))
                     commander = GeneralCommander(ai, general, b.id, board, link, args.min_plan_s, args.far_plan_s,
                                                  args.sieges)
                 elif args.commander == "none":
@@ -596,7 +609,8 @@ def main() -> None:
                 # for the history view: which side we commanded, and with what
                 (link.runtime / f"meta-{b.id}.json").write_text(json.dumps({
                     "ai": ai, "army": army, "side": args.side, "general": desc, "commander": args.commander,
-                    "opponent": args.opponent, "no_delegation": args.no_delegation,
+                    "opponent": args.opponent, "no_delegation": args.no_delegation, "memory": args.memory,
+                    "memory_battles": len(memory.load(args.memory, link.runtime)["battles"]) if args.memory else None,
                     "condition": args.condition, "commit": code_commit,
                     "settings": {k: getattr(args, k) for k in ("model", "effort", "conversation_plans",
                                                                 "min_plan_s", "far_plan_s", "sieges")}}))

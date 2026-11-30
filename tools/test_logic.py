@@ -857,6 +857,44 @@ def test_scripted_general():
     assert ScriptedGeneral(1, STATS, {}).plan(inf + bows + mixed, 20)["groups"][0]["formation"] == "line"
 
 
+def test_memory_debrief():
+    import json as _json
+    import tempfile
+    from s2ai import memory
+    rt = Path(tempfile.mkdtemp())
+    units = [{"id": 10001, "alliance": 1, "army": 1, "type": "Gen_X", "name": "me", "men0": 40},
+             {"id": 10002, "alliance": 1, "army": 2, "type": "Inf_Y", "name": "ally", "men0": 160},
+             {"id": 20001, "alliance": 2, "army": 1, "type": "Inf_Z", "name": "foe", "men0": 160}]
+    lines = [{"type": "battle_start", "units": units}]
+    for t in range(0, 200, 10):
+        st = [{"id": 10001, "men": 40, "rout": t > 150}, {"id": 20001, "men": 160 - t // 2}]
+        if t < 100:
+            st.append({"id": 10002, "men": 160})  # the ally leaves at 100 s
+        lines.append({"type": "state", "t": t, "tick": t * 2, "units": st})
+    (rt / "battle-b1.jsonl").write_text("\n".join(_json.dumps(x) for x in lines), encoding="utf-8")
+    (rt / "meta-b1.json").write_text(_json.dumps({"ai": 1, "army": 1}), encoding="utf-8")
+    (rt / "plans-b1.jsonl").write_text(_json.dumps({"t": 5, "plan": {"intent": "hold", "note": "watch"}}),
+                                       encoding="utf-8")
+    assert memory.prompt_block(memory.load("X", rt)) == ""  # before the first battle L1m = L1
+    text, _ = memory.debrief_text("b1", memory.load("X", rt), rt)
+    assert "allied army (2) left the field" in text and "YOUR general 10001 (me) routing" in text, text
+    assert "hold | note: watch" in text
+
+    class Fake:
+        def plan(self, text):
+            return {"what_happened": "lost", "lessons": [f"lesson {i}" for i in range(20)],
+                    "opening_plan": "x" * 2000}, {"api_equiv_usd": 0.01}
+
+        def close(self):
+            pass
+    mem = memory.debrief("b1", "X", runtime=rt, general=Fake())
+    assert len(mem["lessons"]) == memory.MAX_LESSONS and len(mem["opening_plan"]) == memory.PLAN_CHARS
+    again = memory.debrief("b1", "X", runtime=rt, general=Fake())  # a battle is debriefed once
+    assert len(again["history"]) == 1
+    block = memory.prompt_block(memory.load("X", rt))
+    assert "fought it 1 time(s)" in block and "- lesson 0" in block and "OPENING PLAN" in block
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
