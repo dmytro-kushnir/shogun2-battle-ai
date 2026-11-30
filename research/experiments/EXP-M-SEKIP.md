@@ -1,6 +1,6 @@
 # EXP-M-SEKIP - main runs: the player's side of historical Sekigahara
 
-**Status:** running (started 2026-11-30).
+**Status:** done for B0, B1, L1 (2026-11-30, 8 runs each); L1d not run yet. L1m: [EXP-L1m](EXP-L1m.md).
 
 **Question (RQ2):** on the same scenario and primitives, how much stronger is the LLM general than the game's own
 AI commanding the same army?
@@ -35,12 +35,38 @@ delegation). Target **8 runs per condition**.
 | 20261130-172054 | B1 | c3ccdce | 952 s | 17% | -0.17 | 93 | 0 | best B1 so far |
 | 20261130-172829 | B0 | 939e553 | 400 s | 73% | -0.73 | - | - | |
 | 20261130-173356 | L1 | 939e553 | 713 s | 0% | **+0.24** | 31 | 3.96 | **WON**: every enemy unit left routing, Ieyasu routed at 703 s; 24% of our men still fighting |
+| 20261130-211310 | B1 | ca98691 | 671 s | 31% | -0.31 | 64 | 0 | condition label pasted wrong, relabelled (meta note) |
+| 20261130-212353 | B0 | ca98691 | 434 s | 68% | -0.68 | - | - |  |
+| 20261130-214221 | L1 | ca98691 | 624 s | 37% | -0.37 | 26 | 3.39 |  |
+| 20261130-214815 | B1 | ca98691 | 663 s | 33% | -0.33 | 65 | 0 |  |
+| 20261130-215357 | B0 | ca98691 | 336 s | 86% | -0.86 | - | - |  |
+| 20261130-215903 | B1 | ca98691 | 682 s | 36% | -0.36 | 68 | 0 |  |
+| 20261130-220413 | B1 | ca98691 | 1040 s | 16% | -0.16 | 101 | 0 |  |
+| 20261130-211933 | (B0) | ca98691 | 102 s | - | - | - | - | **excluded**: stopped at 102 s, re-run as 212353 |
 
-**Running tally (B0 6, B1 4, L1 7):** B0 median -0.73 (range -0.83 to -0.49); B1 median -0.40 (-0.67 to
--0.17); L1 median -0.25 (-0.31 to +0.24, one win). Exact Mann-Whitney, Holm over the three comparisons: L1 vs B0
-p = 0.004, B1 vs B0 p = 0.076, L1 vs B1 p = 0.11 (raw 0.001, 0.038, 0.11). Code changes during the series
-(be4812a, 05826a0: probe handlers and comments; aa1e92f: summary writing; 939e553: memory, off unless --memory)
-leave the three conditions' behaviour unchanged.
+## Results (M1: 8 runs per condition)
+
+![Strength difference by condition](../figures/analysis-strength-condition.png)
+
+| Condition | Runs | Won | Strength difference, median [95% CI] | Enemy men still fighting, median | $ per run |
+|---|---|---|---|---|---|
+| B0 game AI | 8 | 0 | -0.73 [-0.80, -0.68] | 73% | 0 |
+| B1 scripted general | 8 | 0 | -0.32 [-0.53, -0.22] | 32% | 0 |
+| L1 LLM general | 8 | 1 | -0.26 [-0.31, -0.07] | 26% | 3.95 |
+| L1m LLM + memory ([EXP-L1m](EXP-L1m.md)) | 8 | 1 | -0.24 [-0.37, +0.02] | 24% | 4.34 |
+
+Exact Mann-Whitney, Holm over the three planned comparisons (L1d not run): **L1 vs B0 p = 0.0005**, **B1 vs B0
+p = 0.001**, **L1 vs B1 p = 0.083**. Probability of superiority: P(L1 > B0) = 1.00 (every L1 run beat every B0
+run), P(B1 > B0) = 0.97, P(L1 > B1) = 0.77. L1m vs L1 p = 1.0.
+
+**Reading:** the executor and primitives carry most of the gain over the game's AI: the scripted general on them
+closes about 87% of the gap between B0 and L1 (medians: B0 -0.73, B1 -0.32, L1 -0.26). The LLM general is ahead
+of the script in 77% of pairs, and only the LLM conditions won a battle (one each), but with 8 runs each the difference is not
+significant (p = 0.083). With the effect seen (P = 0.77, about d = 1), roughly 17-20 runs per condition would give 80% power at p < 0.05.
+Memory across battles did not help (EXP-L1m).
+
+**Bookkeeping:** run 211310 (B1) and the excluded 211933 had a table border pasted as the condition label; the
+server now refuses such labels (letters, digits, '-', '_', '.').
 
 **Summaries:** historical battles send no battle_end, and the server is restarted between runs, so no summary
 was written for any run up to 165125; they were written afterwards from the recordings (same function). From

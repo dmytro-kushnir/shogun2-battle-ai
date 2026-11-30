@@ -380,6 +380,37 @@ def fig_outcomes(groups: dict[str, list[dict]], by: str):
     return fig
 
 
+def fig_strength(groups: dict[str, list[dict]], by: str):
+    """Every battle's strength difference (own minus enemy share of starting men still fighting) per group, with the
+    median and its bootstrap interval: the primary outcome where (almost) every battle is lost (SEKIP)."""
+    names = list(groups)
+    fig, ax = plt.subplots(figsize=(6, 0.7 + 0.5 * len(names)))
+    ax.axvline(0, color=MUTED, lw=1)
+    for i, n in enumerate(names):
+        vals = [strength_diff(r) for r in groups[n]]
+        if not vals:
+            continue
+        lo, hi = boot_median(vals)
+        ax.plot([lo, hi], [i, i], color=SLOTS[0], lw=6, alpha=0.25, solid_capstyle="round")
+        for k, (v, r) in enumerate(sorted(zip(vals, groups[n]), key=lambda x: x[0])):
+            jitter = ((k % 3) - 1) * 0.12
+            won = r["outcome"] == "won"
+            ax.plot(v, i + jitter, linestyle="none", marker="*" if won else "o", ms=14 if won else 6,
+                    color=SLOTS[0], mec=INK if won else "white", mew=0.8 if won else 1.5, alpha=0.9)
+        med = median(vals)
+        ax.plot([med, med], [i - 0.3, i + 0.3], color=INK, lw=2)
+        ax.text(1.02, i, f"{med:+.2f}", va="center", fontsize=8, color=INK, transform=ax.get_yaxis_transform())
+    ax.set_yticks(range(len(names)), names, fontsize=8, color=INK)
+    ax.invert_yaxis()
+    ax.set_xlabel("strength difference at the end: own minus enemy share of starting men still fighting "
+                  "(dot = battle, star = won, bar = median, band = 95% CI)", fontsize=7, color=MUTED)
+    ax.set_title(f"Strength difference by {by}", fontsize=9, loc="left", color=INK)
+    style(ax)
+    ax.grid(axis="x", color=GRID, lw=0.6)
+    fig.tight_layout()
+    return fig
+
+
 def fig_latency(rows: list[dict]):
     lat = [s for r in rows for s in r["plan_s"]]
     fig, ax = plt.subplots(figsize=(6, 2.8))
@@ -530,6 +561,7 @@ def main() -> None:
     print(write_csv(rows))
     if not args.no_figures:
         save(fig_outcomes(groups, args.by), f"outcomes-{args.by}")
+        save(fig_strength(groups, args.by), f"strength-{args.by}")
         save(fig_tasks(groups, args.by), f"tasks-{args.by}")
         save(fig_latency(rows), "latency")
         save(fig_cost(rows), "cost")

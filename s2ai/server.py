@@ -22,6 +22,7 @@ import json
 import math
 import logging
 import queue
+import re
 import subprocess
 import threading
 import time
@@ -489,6 +490,9 @@ def main() -> None:
                     help="let other devices on the local network open the map (read-only, no password)")
     ap.add_argument("--no-browser", action="store_true", help="do not open the live map")
     args = ap.parse_args()
+    if not re.fullmatch(r"[A-Za-z0-9_.-]*", args.condition):
+        ap.error(f"--condition {args.condition!r}: letters, digits, '-', '_' and '.' only (two runs were once "
+                 f"labelled with a table border pasted into the command)")
     if args.memory and args.commander != "general":
         ap.error("--memory needs --commander general")
     if args.side == "player" and args.opponent == "gameai":
