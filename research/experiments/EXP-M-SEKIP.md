@@ -26,6 +26,9 @@ delegation). Target **8 runs per condition**.
 | 20261130-132922 | L1 | 40a6543 | 636 s | 27% | -0.27 | 26 | 3.26 | pilot |
 | 20261130-153149 | B0 | df03622 | 546 s | 68% | -0.68 | - | - | |
 | 20261130-153926 | L1 | df03622 | 980 s | 7% | -0.07 | 44 | 5.08 | near-even: the enemy kept Ieyasu (40 men) and two naginata units; ours all routing; both sides under 10%, so the summary says "left unfinished" |
+| 20261130-160731 | B1 | 0268e5a | 833 s | 27% | -0.27 | 82 | 0 | first B1 run: line until 74 s, then attack; 1 rally |
+
+**B1 after 1 run:** -0.27, as the L1 median; one run, too early to read.
 
 **Running tally (4 + 4):** B0 median -0.70 (range -0.83 to -0.49), L1 median -0.26 (-0.31 to -0.07); no overlap;
 exact Mann-Whitney p = 0.029 (uncorrected; Holm applies once B1 and L1d are in).

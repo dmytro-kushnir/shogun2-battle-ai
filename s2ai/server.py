@@ -453,9 +453,10 @@ class GeneralCommander:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--commander", choices=["general", "script", "demo", "none"], default="general",
+    ap.add_argument("--commander", choices=["general", "script", "demo", "none", "probe"], default="general",
                     help="none: the AI side keeps the game's own battle AI (research baseline B0); script: the "
-                         "hand-written rule general on the same primitives (baseline B1)")
+                         "hand-written rule general on the same primitives (baseline B1); probe: a test battle that tries ways to put one spear unit into "
+                         "the yari wall (s2ai/probe.py), everything else stays with the game's AI")
     ap.add_argument("--opponent", choices=["human", "gameai"], default="human",
                     help="gameai: the human's side is handed to the game's AI planner (research runs; watch, "
                          "do not command)")
@@ -572,6 +573,9 @@ def main() -> None:
                     commander = PlannerCommander(ai) if army is not None else NoCommander(ai)
                 elif args.commander == "script":
                     commander = ScriptedCommander(ai, b.id, board, link)
+                elif args.commander == "probe":
+                    from .probe import FormationProbe
+                    commander = FormationProbe(ai, b.id, link.runtime)
                 else:
                     commander = DemoCommander(ai)
                 opponent = GameAIOpponent(ai) if args.opponent == "gameai" else None
@@ -593,6 +597,8 @@ def main() -> None:
                 log.info("event %s%s", msg.get("name"), f" -> phase {msg['phase']}" if "phase" in msg else "")
                 board.note(f"t={msg.get('tick', 0) * 0.5:.0f}s {msg.get('name')}")
             elif kind == "applied" and msg.get("errors"):
+                if hasattr(commander, "on_applied"):
+                    commander.on_applied(msg)
                 log.warning("orders %s: %d errors, first: %s", msg.get("seq"), len(msg["errors"]), msg["errors"][0])
                 board.note(f"orders {msg.get('seq')}: {len(msg['errors'])} errors, e.g. {msg['errors'][0]}")
             elif kind == "battle_end":
