@@ -42,6 +42,10 @@
   #tip img.card { float:left; width:48px; height:auto; margin:0 8px 2px 0; border-radius:3px; }
   #tip .tipbody { overflow:hidden; }
   .sw { display:inline-block; width:10px; height:10px; margin-right:4px; vertical-align:-1px; }
+  #strip { display:none; position:relative; height:70px; border-bottom:1px solid var(--line); background:#181a1f; cursor:pointer; }
+  #strip canvas { width:100%; height:100%; display:block; }
+  #stripTip { position:absolute; pointer-events:none; background:#000d; border:1px solid #444; padding:4px 7px; border-radius:4px; font-size:12px; display:none; max-width:520px; white-space:normal; z-index:2; }
+  .mk { display:inline-block; width:9px; height:9px; border-radius:2px; margin:0 3px 0 0; vertical-align:-1px; }
   @media (max-width:760px) { main { flex-direction:column; } aside { width:auto; max-width:none; height:48vh; border-left:0; border-top:1px solid var(--line); } }
 </style>
 </head>
@@ -51,14 +55,18 @@
   <button id="bLive" class="on">Live</button>
   <select id="pick"><option value="">History…</option></select>
   <div id="timeline">
-    <button id="bPlay">▶</button>
+    <button id="bPrev" title="previous event (Shift+←)">⏮</button>
+    <button id="bPlay" title="play / pause (space)">▶</button>
+    <button id="bNext" title="next event (Shift+→)">⏭</button>
     <select id="speed"><option>1</option><option selected>4</option><option>8</option><option>16</option></select>
     <input id="slider" type="range" min="0" max="0" step="1" value="0">
     <span id="tlabel">0s</span>
   </div>
+  <button id="bTrails" title="where each unit went in the last 30 s">Trails</button>
   <button id="bPics" title="unit pictures from the game on the map (off: symbols)">Pictures</button>
   <span class="legend muted"><span><i class="sw" style="background:var(--ai)"></i>AI (Claude)</span><span><i class="sw" style="background:var(--pl)"></i>player</span><span><i class="sw" style="background:var(--plan)"></i>plan / controlled</span></span>
 </header>
+<div id="strip"><canvas id="sc"></canvas><div id="stripTip"></div></div>
 <main>
   <div id="map"><canvas id="c"></canvas><div id="tip"></div></div>
   <aside>
@@ -84,7 +92,9 @@ let mode = 'live', live = null, rep = null, T = 0, playing = false, view = null,
 // uses its own symbols and the raw type keys.
 let NAMES = {units: {}, abilities: {}};
 fetch('/names').then(r => r.ok ? r.json() : null).then(n => { if (n) { NAMES = n; if (view) render(); } }).catch(() => {});
-let showPics = true;
+let showPics = true, showTrails = false;
+const TRAIL_S = 30;
+try { showTrails = localStorage.getItem('s2ai.trails') === '1'; } catch (e) {}
 try { showPics = localStorage.getItem('s2ai.pics') !== '0'; } catch (e) {}
 const PICS = {};
 function unitPic(type) {  // -> a loaded Image, or null (not loaded yet / the game has none)
@@ -130,6 +140,7 @@ async function openReplay(id) {
   $('plansHead').style.display = ''; $('reportBox').style.display = '';
   $('plans').innerHTML = rep.plans.map((p, i) => `<div data-i="${i}"><span class="t">${p.t.toFixed(0)}s</span>${esc(p.plan.intent)}</div>`).join('');
   T = rep.frames.length ? rep.frames[0].t : 0; playing = false; $('bPlay').textContent = '▶';
+  rep._strength = strength(rep); $('strip').style.display = 'block';
   buildReplay();
 }
 function buildReplay() {
@@ -158,8 +169,90 @@ function buildReplay() {
     T, abUsed: (rep.ab_used || []).filter(a => a.t <= T), timings: rep.timings || {}, report: plan ? ((plan.problems||[]).length ? 'PROBLEMS:\n' + plan.problems.join('\n') + '\n\n' : '') + (plan.report || '') : '' };
   $('slider').value = Math.floor(T); $('tlabel').textContent = `${T.toFixed(0)}s`;
   document.querySelectorAll('#plans div').forEach(d => d.classList.toggle('cur', +d.dataset.i === pi));
-  render();
+  render(); renderStrip();
 }
+
+// ------------------------------------------------------------ timeline strip: strength curves and event marks
+// Two rows of marks (top: what the general decided; bottom: what happened); click to jump, hover for the text.
+const MARKS = {
+  plan:     {row: 0, col: '#77736a', name: 'plan'},
+  square:   {row: 0, col: '#e8c15a', name: 'square'},
+  delegate: {row: 0, col: '#a68cf0', name: 'delegated to game AI'},
+  problem:  {row: 0, col: '#eb8a34', name: 'plan problem'},
+  danger:   {row: 0, col: '#ff5a5a', name: 'DANGER in report'},
+  general:  {row: 1, col: '#e8c15a', name: 'AI general hit'},
+  rout_ai:  {row: 1, col: '#d0503c', name: 'AI unit breaks'},
+  rout_pl:  {row: 1, col: '#3c8ad0', name: 'player unit breaks'},
+};
+const KEY_MARKS = new Set(['square', 'delegate', 'problem', 'danger', 'general', 'rout_ai']);
+function strength(r) {  // [[t, AI men fighting, player men fighting]]
+  return r.frames.map(f => {
+    let a = 0, p = 0;
+    for (const [id, , , , , men, fl] of f.u) { if (fl & 1) continue; if ((r.units[id] || {}).ai) a += men; else p += men; }
+    return [f.t, a, p];
+  });
+}
+const sc = $('sc'), sx = sc.getContext('2d');
+let stripGeo = null;
+function renderStrip() {
+  if (mode !== 'replay' || !rep) return;
+  const dpr = window.devicePixelRatio || 1, W = sc.clientWidth, H = sc.clientHeight;
+  sc.width = W * dpr; sc.height = H * dpr; sx.setTransform(dpr, 0, 0, dpr, 0, 0); sx.clearRect(0, 0, W, H);
+  const end = rep.frames.length ? rep.frames[rep.frames.length - 1].t : 1, L = 10, R = W - 10;
+  const X = t => L + (R - L) * t / Math.max(1, end);
+  const st = rep._strength || [];
+  let top = 1; for (const v of st) top = Math.max(top, v[1], v[2]);
+  const cy0 = 18, cy1 = H - 16;  // band of the strength curves
+  for (const [k, colr] of [[1, getVar('--ai')], [2, getVar('--pl')]]) {
+    sx.strokeStyle = colr; sx.lineWidth = 1.5; sx.globalAlpha = 0.8; sx.beginPath();
+    st.forEach((v, i) => { const x = X(v[0]), y = cy1 - (cy1 - cy0) * v[k] / top; i ? sx.lineTo(x, y) : sx.moveTo(x, y); });
+    sx.stroke(); sx.globalAlpha = 1;
+  }
+  const rowY = [8, H - 7];
+  stripGeo = {end, L, R, pts: []};
+  const order = Object.keys(MARKS), z = k => k === 'delegate' || k === 'general' ? 99 : order.indexOf(k);
+  for (const m of (rep.marks || []).slice().sort((a, b) => z(a.kind) - z(b.kind))) {  // rare kinds drawn on top
+    const d = MARKS[m.kind]; if (!d) continue;
+    const x = X(m.t), y = rowY[d.row];
+    sx.fillStyle = d.col;
+    if (m.kind === 'plan') sx.fillRect(x - 0.5, y - 4, 1, 8);
+    else if (m.kind === 'danger') { sx.beginPath(); sx.moveTo(x, y - 5); sx.lineTo(x + 5, y + 4); sx.lineTo(x - 5, y + 4); sx.fill(); }
+    else if (m.kind === 'general') { sx.font = 'bold 13px system-ui'; sx.textAlign = 'center'; sx.textBaseline = 'middle'; sx.fillText('★', x, y); }
+    else { sx.beginPath(); sx.arc(x, y, m.kind.startsWith('rout') ? 2.5 : 3.5, 0, 7); sx.fill(); }
+    stripGeo.pts.push([x, y, m]);
+  }
+  sx.strokeStyle = '#fff'; sx.lineWidth = 1; sx.beginPath(); sx.moveTo(X(T), 0); sx.lineTo(X(T), H); sx.stroke();
+  const label = 'men fighting: AI red, player blue · top row: decisions · bottom row: what happened';
+  sx.font = '10px system-ui'; sx.textAlign = 'left'; sx.textBaseline = 'alphabetic';
+  const lw = sx.measureText(label).width;
+  sx.fillStyle = '#181a1fdd'; sx.fillRect(L, cy0 - 1, lw + 8, 13);
+  sx.fillStyle = '#9a968c'; sx.fillText(label, L + 4, cy0 + 9);
+}
+function jumpMark(dir) {
+  if (!rep) return;
+  const ms = (rep.marks || []).filter(m => KEY_MARKS.has(m.kind));
+  const m = dir > 0 ? ms.find(m => m.t > T + 0.5) : ms.slice().reverse().find(m => m.t < T - 0.5);
+  if (m) { T = Math.max(0, m.t); playing = false; $('bPlay').textContent = '▶'; buildReplay(); }
+}
+function marksNear(mx, my) { return stripGeo ? stripGeo.pts.filter(p => Math.abs(p[0] - mx) < 5 && Math.abs(p[1] - my) < 8) : []; }
+sc.addEventListener('click', ev => {
+  if (!stripGeo) return;
+  const r = sc.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
+  const near = marksNear(mx, my).pop();
+  T = near ? near[2].t : Math.max(0, Math.min(stripGeo.end, (mx - stripGeo.L) / (stripGeo.R - stripGeo.L) * stripGeo.end));
+  buildReplay();
+});
+sc.addEventListener('mousemove', ev => {
+  const tip = $('stripTip');
+  if (!stripGeo) { tip.style.display = 'none'; return; }
+  const r = sc.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
+  const near = marksNear(mx, my);
+  const t = (mx - stripGeo.L) / (stripGeo.R - stripGeo.L) * stripGeo.end;
+  tip.innerHTML = near.length ? near.slice(-4).map(([, , m]) => '<div><span class="mk" style="background:' + MARKS[m.kind].col + '"></span>' +
+    m.t.toFixed(0) + 's <b>' + esc(MARKS[m.kind].name) + '</b> ' + esc(m.text) + '</div>').join('') : Math.max(0, t).toFixed(0) + 's';
+  tip.style.display = 'block'; tip.style.left = Math.max(0, Math.min(mx + 12, r.width - 320)) + 'px'; tip.style.top = (my + 12) + 'px';
+});
+sc.addEventListener('mouseleave', () => { $('stripTip').style.display = 'none'; });
 
 // ------------------------------------------------------------ drawing
 let fit = null;
@@ -290,6 +383,21 @@ function render() {
     ctx.strokeStyle = 'rgba(232,193,90,.6)'; ctx.setLineDash([4, 4]);
     ctx.beginPath(); ctx.arc(px, py, 10, 0, 7); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = 'rgba(232,193,90,.9)'; ctx.font = '11px system-ui'; ctx.fillText(g.name, px + 12, py - 8);
+  }
+  if (showTrails && mode === 'replay' && rep) {
+    const paths = {};
+    for (const f of rep.frames) {
+      if (f.t < T - TRAIL_S) continue;
+      if (f.t > T) break;
+      for (const [id, x, y] of f.u) (paths[id] = paths[id] || []).push(P(x, y));
+    }
+    ctx.lineWidth = 1.5; ctx.lineJoin = 'round';
+    for (const u of units) {
+      const pts = paths[u.id]; if (!pts || pts.length < 2) continue;
+      ctx.strokeStyle = u.ai ? col.ai : col.pl; ctx.globalAlpha = 0.45;
+      ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
   }
   for (const u of units) {
     const [px, py] = P(u.x, u.y);
@@ -451,7 +559,7 @@ c.addEventListener('mousemove', ev => {
 });
 c.addEventListener('mouseleave', () => $('tip').style.display = 'none');
 $('bLive').onclick = () => { mode = 'live'; rep = null; playing = false; $('bLive').classList.add('on'); $('pick').value = '';
-  $('timeline').style.display = 'none'; $('plansHead').style.display = 'none'; $('reportBox').style.display = 'none'; $('plans').innerHTML = ''; buildLive(); };
+  $('timeline').style.display = 'none'; $('strip').style.display = 'none'; $('plansHead').style.display = 'none'; $('reportBox').style.display = 'none'; $('plans').innerHTML = ''; buildLive(); };
 $('pick').onchange = e => { if (e.target.value) openReplay(e.target.value); else $('bLive').onclick(); };
 $('pick').onfocus = loadBattles;
 $('bPics').classList.toggle('on', showPics);
@@ -460,6 +568,24 @@ $('bPics').onclick = () => {
   try { localStorage.setItem('s2ai.pics', showPics ? '1' : '0'); } catch (e) {}
   if (view) render();
 };
+$('bTrails').classList.toggle('on', showTrails);
+$('bTrails').onclick = () => {
+  showTrails = !showTrails; $('bTrails').classList.toggle('on', showTrails);
+  try { localStorage.setItem('s2ai.trails', showTrails ? '1' : '0'); } catch (e) {}
+  if (view) render();
+};
+$('bPrev').onclick = () => jumpMark(-1);
+$('bNext').onclick = () => jumpMark(1);
+document.addEventListener('keydown', e => {
+  if (mode !== 'replay' || !rep || e.target.tagName === 'SELECT' || e.key === ' ' && e.target.tagName === 'BUTTON') return;
+  if (e.key === ' ') { e.preventDefault(); $('bPlay').onclick(); }
+  else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    e.preventDefault();
+    const dir = e.key === 'ArrowRight' ? 1 : -1;
+    if (e.shiftKey) jumpMark(dir);
+    else { T = Math.max(0, T + 5 * dir); buildReplay(); }
+  }
+});
 $('slider').oninput = e => { T = +e.target.value; buildReplay(); };
 $('bPlay').onclick = () => { playing = !playing; $('bPlay').textContent = playing ? '❚❚' : '▶'; lastFrame = performance.now(); };
 $('plans').onclick = e => { const d = e.target.closest('[data-i]'); if (d) { T = rep.plans[+d.dataset.i].t; buildReplay(); } };
@@ -472,11 +598,12 @@ function loop(now) {
   }
   lastFrame = now; requestAnimationFrame(loop);
 }
-window.addEventListener('resize', render);
+window.addEventListener('resize', () => { render(); renderStrip(); });
 $('symbols').innerHTML = CLASSES.map(([, icon, name]) =>
   `<div><b style="display:inline-block;width:26px;color:var(--ink)">${icon}</b>${name}</div>`).join('') +
   '<div style="margin-top:4px">box = unit frontage, white edge = its front</div>' +
   '<div style="margin-top:4px">picture = the unit (button "Pictures" switches to these symbols); its frame: red AI, blue player, gold general</div>' +
+  '<div style="margin-top:4px">Trails: where each unit went in the last 30 s (replay). Keys: space play, ←/→ 5 s, Shift+←/→ previous / next event</div>' +
   '<div style="margin-top:4px">icon above a unit = special ability active (the ring drains as it wears off); dashed line = route (via)</div>' +
   '<div style="margin-top:6px">squares = fortifications: G gate, T tower, K keep, plain = wall; ' +
   'outline = owner, filled = garrisoned, faded = damaged; grey dots = other buildings</div>';

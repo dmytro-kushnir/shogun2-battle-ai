@@ -146,7 +146,67 @@ def _build_replay(bid: str, path: Path, runtime: Path) -> bytes:
                for o in orders for c in o.get("orders", []) if c.get("cmd") == "ability"]
     return json.dumps({"ab_used": ab_used, "timings": ability_timings(),"battle": bid, "ai": ai, "units": units, "frames": frames, "events": events,
                        "plans": plans, "orders": orders, "general": meta.get("general"),
+                       "marks": marks(frames, units, plans),
                        "buildings": buildings, "bstates": bstates, "terrain": terrain.cells()}).encode()
+
+
+GENERAL_HIT_SHARE = 0.5   # the AI general lost this share of his men ...
+GENERAL_HIT_S = 20.0      # ... within this many seconds
+
+
+def marks(frames: list[dict], units: dict[int, dict], plans: list[dict]) -> list[dict]:
+    """Moments worth jumping to in a replay, for the timeline strip: what the general decided (plans, squares,
+    delegation, plan problems, warnings it was shown) and what happened (the AI general hit or killed, units
+    breaking). Each mark: {t, kind, text}."""
+    out = []
+    for p in plans:
+        plan, t = p.get("plan") or {}, p["t"]
+        groups = plan.get("groups") or []
+        out.append({"t": t, "kind": "plan", "text": plan.get("intent", "")})
+        for g in groups:
+            if str(g.get("task", "")).startswith("ai_"):
+                out.append({"t": t, "kind": "delegate", "text": f"{g['task']}: {g.get('name')} ({len(g.get('units', []))} units)"})
+        if any(g.get("formation") == "square" for g in groups):
+            out.append({"t": t, "kind": "square", "text": "square: " + ", ".join(g.get("name", "") for g in groups
+                                                                                  if g.get("formation") == "square")})
+        if p.get("problems"):
+            out.append({"t": t, "kind": "problem", "text": "; ".join(p["problems"])[:300]})
+        if "DANGER" in (p.get("report") or ""):
+            line = next(ln for ln in p["report"].splitlines() if "DANGER" in ln)
+            out.append({"t": t, "kind": "danger", "text": line.strip()[:300]})
+    routed: set[int] = set()
+    gen_hist: dict[int, list[tuple[float, int]]] = {}
+    gen_dead: set[int] = set()
+    seen: set[int] = set()
+    for f in frames:
+        here = set()
+        for uid, _x, _y, _h, _w, men, fl, _z in f["u"]:
+            here.add(uid)
+            u = units.get(uid) or {}
+            if fl & 1 and uid not in routed:
+                routed.add(uid)
+                out.append({"t": f["t"], "kind": "rout_ai" if u.get("ai") else "rout_pl",
+                            "text": f"{'AI' if u.get('ai') else 'player'} unit {uid} breaks ({men} men)"})
+            elif not fl & 1:
+                routed.discard(uid)
+            if u.get("ai") and u.get("gen") and uid not in gen_dead:
+                hist = gen_hist.setdefault(uid, [])
+                hist.append((f["t"], men))
+                while hist and f["t"] - hist[0][0] > GENERAL_HIT_S:
+                    hist.pop(0)
+                top = max(m for _, m in hist)
+                if top and men <= top * (1 - GENERAL_HIT_SHARE):
+                    out.append({"t": f["t"], "kind": "general", "text": f"AI general {uid}: {top} -> {men} men"})
+                    hist[:] = [(f["t"], men)]
+                if men == 0:
+                    gen_dead.add(uid)
+        for uid in seen - here:  # vanished from the field: dead or left
+            u = units.get(uid) or {}
+            if u.get("ai") and u.get("gen") and uid not in gen_dead:
+                gen_dead.add(uid)
+                out.append({"t": f["t"], "kind": "general", "text": f"AI general {uid} gone"})
+        seen = here
+    return sorted(out, key=lambda m: m["t"])
 
 
 # ---------------------------------------------------------------- http
