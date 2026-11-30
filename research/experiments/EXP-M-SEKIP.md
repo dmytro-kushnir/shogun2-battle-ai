@@ -1,0 +1,40 @@
+# EXP-M-SEKIP - main runs: the player's side of historical Sekigahara
+
+**Status:** running (started 2026-11-30).
+
+**Question (RQ2):** on the same scenario and primitives, how much stronger is the LLM general than the game's own
+AI commanding the same army?
+
+**Set-up:** as the pilot [EXP-PL1](EXP-PL1.md) (scenario SEKIP; the pilot runs count). Conditions alternated:
+**B0** `--side player --commander none --condition B0-SEKIP`, **L1** `--side player --commander general
+--no-delegation --condition L1-SEKIP`; later **B1** (scripted general, [EXP-B1](EXP-B1.md)) and **L1d** (with
+delegation). Target **8 runs per condition**.
+
+**Primary outcome:** strength difference = own minus enemy share of starting men still fighting at the end
+(fixed after the pilot, before these runs). Tests: exact Mann-Whitney, Holm over the planned comparisons
+(B0-L1, L1-B1, L1-L1d). Table: `python research/analyze.py --scenario SEKIP --by condition`.
+
+## Runs
+
+| Run | Condition | Code | Length | Enemy men still fighting | Strength difference | Plans | $ API-equiv | Note |
+|---|---|---|---|---|---|---|---|---|
+| 20261130-124610 | B0 | 40a6543 | 722 s | 49% | -0.49 | - | - | pilot |
+| 20261130-125515 | L1 | 40a6543 | 798 s | 25% | -0.25 | 33 | 3.99 | pilot |
+| 20261130-130316 | B0 | 40a6543 | 384 s | 72% | -0.72 | - | - | pilot |
+| 20261130-130857 | L1 | 40a6543 | 668 s | 31% | -0.31 | 28 | 3.18 | pilot |
+| 20261130-132306 | B0 | 40a6543 | 390 s | 83% | -0.83 | - | - | pilot |
+| 20261130-132922 | L1 | 40a6543 | 636 s | 27% | -0.27 | 26 | 3.26 | pilot |
+| 20261130-153149 | B0 | df03622 | 546 s | 68% | -0.68 | - | - | |
+| 20261130-153926 | L1 | df03622 | 980 s | 7% | -0.07 | 44 | 5.08 | near-even: the enemy kept Ieyasu (40 men) and two naginata units; ours all routing; both sides under 10%, so the summary says "left unfinished" |
+
+**Running tally (4 + 4):** B0 median -0.70 (range -0.83 to -0.49), L1 median -0.26 (-0.31 to -0.07); no overlap;
+exact Mann-Whitney p = 0.029 (uncorrected; Holm applies once B1 and L1d are in).
+
+**Observations so far:**
+
+- The allied Kobayakawa army is removed by the battle script at about 365 s in every run that lasts that long.
+- L1 battles last longer (636-980 s vs 384-722 s) and cost more as they do: the 980 s run took 44 plans, $5.08.
+- In the 980 s run the general fought on alone at the end, hunting shattered units and avoiding fresh naginata
+  (notes kept: "Keep clear of naginata 20022/20023").
+
+**Paper role:** main table B0 vs L1 (later B1, L1d) for RQ2.
