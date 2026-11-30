@@ -21,6 +21,10 @@ SPEAR_TYPES = ("Spear_Yari", "Yari_Ashigaru", "Spear")  # unit types with pike_w
 # Run 1 (20261130-161821): ability "pike_wall_formation" accepted but no wall seen by the author; "pike_wall" is
 # not an ability name; change_formation takes only army formations (crane's wing, spear point, ...). Run 2: the
 # controller's close_formation and guard_mode (bridge handlers added for this probe), then the ability once more.
+# RESULT run 2 (20261130-163058): close_formation and guard_mode accepted, the unit did not stir; the ability
+# "pike_wall_formation" -> the author saw the yari wall form, and the unit stepped back ~1.9 m within 4 s (as in
+# run 1, 28-32 s: the wall forms, run 1's author missed it). The frontage w never changes, so the probe cannot see
+# it. WAY FOUND: perform_special_ability("pike_wall_formation") (command {"cmd": "ability"}).
 WAYS = [
     {"cmd": "close_formation", "on": True},
     {"cmd": "guard_mode", "on": True},

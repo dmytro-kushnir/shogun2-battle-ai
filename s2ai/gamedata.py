@@ -27,6 +27,8 @@ ICONS = REPO / "runtime" / "icons"
 # Abilities the general may use: they act on the unit itself or around it, so perform_special_ability(name) needs
 # no target. (Inspire Unit and Regroup Position need a clicked target; Stand and Fight pins the general down;
 # formations and deployables are other commands.) Text: the game's own descriptions, shortened.
+# The yari wall works through perform_special_ability("pike_wall_formation") (probe.py, 2026-11-30) but is not offered
+# yet: adding it mid-series would change L1's report and B1's options during the SEKIP main runs.
 ABILITIES = {
     "dismount": "cavalry: get off the horses and fight on foot, for the rest of the battle - attacking a castle, "
                 "dismounted cavalry can climb the walls like infantry",
