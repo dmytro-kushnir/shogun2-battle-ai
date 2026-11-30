@@ -20,7 +20,7 @@ New sheets start from [TEMPLATE.md](TEMPLATE.md).
 |---|---|---|
 | EXP-S001 scenarios | planned | Methods: scenarios table |
 | [EXP-M-SEKIP](EXP-M-SEKIP.md) main runs, player's side of Sekigahara: B0, L1 (then B1, L1d), 8 each | running | **Table: B0 vs L1** (RQ2) |
-| [EXP-L1m](EXP-L1m.md) memory across battles (lessons rewritten after each battle), 8 in a row on SEKIP | built | RQ: adaptation; qualitative (lessons) |
+| [EXP-L1m](EXP-L1m.md) memory across battles (lessons rewritten after each battle), 8 in a row on SEKIP: no learning curve, = L1; lessons right, not followed | done | RQ: adaptation; qualitative (lessons) |
 | EXP-M-L2 / M-L3 | planned | **Table: ablation** (RQ3) |
 | EXP-M-L4 | planned | **Table: model size and cost** (RQ4) |
 | [EXP-B1](EXP-B1.md) scripted general on the same primitives | planned | **Main table: B0 vs B1 vs L1** (RQ2) |

@@ -1,6 +1,6 @@
 # EXP-L1m - does the general learn from its earlier battles on the same field?
 
-**Status:** running (series started 2026-11-30, memory `SEKIP`).
+**Status:** done (2026-11-30, memory `SEKIP`, 8 battles).
 
 **Question:** if the LLM general may write lessons after each battle and read them before the next one on the same
 field, does its result improve from battle to battle, and does it end up better than L1 (no memory)?
@@ -60,6 +60,7 @@ instructions ask to keep older lessons that still hold, and the real series will
 | 5 | 20261130-184507 | 7b3415a | 4 battles, 12 lessons | 920 s | 24% | -0.24 | 42 | 5.40 + 0.03 | level or ahead until 480 s; from 579 s to 748 s every nearby unit went after Hideaki although the opening plan said "do not chase Hideaki or Ieyasu with the cavalry"; the naginata then broke the army (42% to 8% in 60 s) |
 | 6 | 20261130-203558 | 87545df | 5 battles, 12 lessons | 624 s | 46% | -0.46 | 26 | 3.49 + 0.03 | level or ahead until 420 s; chased Hideaki again at 530-570 s; 53% to 11% at 480-600 s; Mitsunari routed at 614 s |
 | 7 | 20261130-205108 | 791657d | 6 battles, 12 lessons | 638 s | 37% | -0.37 | 29 | 3.77 + 0.03 | level until 480 s; its own debrief: "the fallback west at 400 s was noted in every plan but never executed"; Hideaki cut off beside our bows drew the army again |
+| 8 | 20261130-205959 | 6ebccb0 | 7 battles, 12 lessons | 760 s | 0% | **+0.21** | 30 | 3.98 + 0.03 | **WON**: one block from 419 s ("pull everyone back into one block before the two columns arrive"); Hideaki killed when he reached our line beside the general (552 s); Ieyasu routed at 750 s; the planned fallback west was again never ordered (its own debrief) |
 
 Battle 20261130-181025 (572 s) is not part of the series: the game recorded it, but no server was attached (no meta, plans or orders), so the game's AI commanded the army.
 
@@ -67,6 +68,26 @@ Battle 20261130-181025 (572 s) is not part of the series: the game recorded it, 
 
 Started before the SEKIP series was complete (the author's choice). That does not touch the series: the memory is
 used only with `--memory`.
+
+## Results
+
+Strength difference by battle: -0.23, -0.27, -0.11, +0.02, -0.24, -0.46, -0.37, +0.21 (one win, battle 8).
+
+- **No learning curve:** Spearman rho = -0.02 between battle number and strength difference, one-sided exact
+  permutation p = 0.53. Median of battles 1-4: -0.17; of battles 5-8: -0.31.
+- **Not better than L1:** L1m median -0.24 vs L1 -0.25 (7 runs, also one win); battles 5-8 vs L1 exact
+  Mann-Whitney p = 0.53, all 8 vs L1 p = 0.87. L1m vs B0 p = 0.002 (as L1). L1m vs B1 p = 0.15.
+- **The lessons were good, the battles did not follow them** (below). The debriefs named the enemy's timetable,
+  the allies leaving at about 370 s and the failure modes correctly from battle 1 on. Two of them (battles 7
+  and 8) state themselves that the planned fallback "was noted in every plan but never executed".
+- Cost: battles $3.49-5.87 (median $4.34), debriefs $0.03 each.
+
+**Conclusion:** written lessons in the system prompt did not improve this general on this battle. What fails is
+not the reflection but carrying it out: the lessons and the opening plan are read, quoted in the first plans,
+and then lose to what the report shows in the moment. That is the kind of failure a scripted rule does not have,
+and it suggests the next variant: the general's own commitments enforced or re-shown at the point of decision
+(e.g. "fallback at 400 s" as a scheduled order the executor carries out unless the general cancels it, or the
+lessons repeated next to every report), compared with L1m on the same battle.
 
 **Knowing vs doing (seen in battles 2-5):** from the debrief of battle 2 on, the memory says not to chase the
 enemy general Hideaki (20021). Battle 2 lesson: "Killing him does not end the battle". Opening plans after
