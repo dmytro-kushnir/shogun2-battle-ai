@@ -711,6 +711,24 @@ def test_square_and_lonely_general():
     assert report.general_alone_section(spears + [gen], cav)
 
 
+def test_replay_marks():
+    from s2ai.viewer import marks
+    units = {20001: {"ai": True, "gen": True}, 20002: {"ai": True}, 10001: {"ai": False}}
+
+    def fr(t, gen_men, rout2=0, gen=True):
+        u = [[20002, 0, 0, 0, 30, 100, rout2, 0], [10001, 50, 0, 0, 30, 80, 0, 0]]
+        return {"t": t, "u": u + ([[20001, 5, 5, 0, 20, gen_men, 0, 0]] if gen else [])}
+    frames = [fr(0, 40), fr(5, 38), fr(10, 15, rout2=1), fr(11, 15, rout2=1), fr(20, 15), fr(25, 0, gen=False)]
+    plans = [{"t": 3, "plan": {"intent": "x", "groups": [{"name": "a", "task": "ai_defend", "units": [20002]},
+                                                       {"name": "sq", "task": "hold", "formation": "square"}]},
+              "problems": ["bad target"], "report": "line\nDANGER: your general 20001 stands alone\n"}]
+    got = [(m["t"], m["kind"]) for m in marks(frames, units, plans)]
+    for want in [(3, "plan"), (3, "delegate"), (3, "square"), (3, "problem"), (3, "danger"),
+                 (10, "general"), (10, "rout_ai"), (25, "general")]:
+        assert want in got, (want, got)
+    assert sum(k == "rout_ai" for _, k in got) == 1  # the same rout is marked once
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
