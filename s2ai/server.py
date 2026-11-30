@@ -16,6 +16,7 @@ Ctrl+C stops it; the bridge hands every unit back to the game's AI within 15 s.
 from __future__ import annotations
 
 import argparse
+import atexit
 import datetime as dt
 import json
 import math
@@ -38,6 +39,7 @@ from .viewer import Board, lan_addresses, serve
 log = logging.getLogger("s2ai")
 
 POLL_S = 0.25
+SUMMARY_TICKS = 60  # a running summary every 30 s of battle time
 HEARTBEAT_S = 3.0
 START_PLANNING_AFTER_S = 900  # if the conflict-phase event never arrives (it came in all 31 battles since
 #                               20261113; at 120 s the general planned 9 times during a 460 s deployment, 20261121-090150)
@@ -527,15 +529,20 @@ def main() -> None:
     log.info("waiting for a battle (runtime: %s)", link.runtime)
     summarized: set[str] = set()
 
-    def write_summary(bid: str | None) -> None:
+    def write_summary(bid: str | None, final: bool = True) -> None:
+        """final: the battle is over (battle_end, the next battle, the server stops); otherwise a running summary
+        that later writes replace (historical battles send no battle_end, and the author restarts the server
+        between research runs: before this, their summaries were never written)."""
         if not bid or bid in summarized:
             return
-        summarized.add(bid)
+        if final:
+            summarized.add(bid)
         try:
             extra = commander.extra_summary() if hasattr(commander, "extra_summary") else {}
             sm = summarize(bid, link.runtime, extra)
             if sm:
                 (link.runtime / f"summary-{bid}.json").write_text(json.dumps(sm, indent=1), encoding="utf-8")
+            if sm and final:
                 log.info("battle %s: %s after %d s; AI kept %.0f%% of its men fighting, the player %.0f%%; "
                          "%d plans, ~$%.2f API-equivalent", bid, sm["result"], sm["duration_s"],
                          100 * sm["ai"]["fighting_share"], 100 * sm["player"]["fighting_share"], sm["plans"],
@@ -544,6 +551,7 @@ def main() -> None:
             log.exception("could not summarize battle %s", bid)
 
     code_commit = git_commit()  # the code this process runs (the repo may move on while it runs)
+    atexit.register(lambda: write_summary(battle_id))  # Ctrl+C: the battle on screen gets its summary
     while True:
         for msg in link.poll():
             kind = msg.get("type")
@@ -648,6 +656,8 @@ def main() -> None:
                      "rout": u.routing or u.shattered, "ctl": u.id in take, "z": round(u.z, 1), "gar": u.garrisoned,
                      "abl": abl.get(u.type) if u.alliance == ai else None}
                     for u in units if u.alive], buildings=map_buildings(b.buildings, ai))
+                if last_tick % SUMMARY_TICKS == 0:
+                    write_summary(battle_id, final=False)
                 if last_tick % 10 == 0:  # every 5 s: the learned ground heights
                     board.update(terrain=b.terrain.cells())
         time.sleep(POLL_S)

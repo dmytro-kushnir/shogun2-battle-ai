@@ -27,11 +27,17 @@ delegation). Target **8 runs per condition**.
 | 20261130-153149 | B0 | df03622 | 546 s | 68% | -0.68 | - | - | |
 | 20261130-153926 | L1 | df03622 | 980 s | 7% | -0.07 | 44 | 5.08 | near-even: the enemy kept Ieyasu (40 men) and two naginata units; ours all routing; both sides under 10%, so the summary says "left unfinished" |
 | 20261130-160731 | B1 | 0268e5a | 833 s | 27% | -0.27 | 82 | 0 | first B1 run: line until 74 s, then attack; 1 rally |
+| 20261130-163645 | B1 | 05826a0 | 601 s | 53% | -0.53 | 60 | 0 | line until 72 s, then attack |
+| 20261130-164344 | B0 | 05826a0 | 578 s | 74% | -0.74 | - | - | |
+| 20261130-165125 | L1 | 05826a0 | 670 s | 27% | -0.27 | 29 | 3.94 | |
 
-**B1 after 1 run:** -0.27, as the L1 median; one run, too early to read.
+**Running tally (B0 5, B1 2, L1 5):** B0 median -0.72 (range -0.83 to -0.49); B1 -0.27 and -0.53; L1 median
+-0.27 (-0.31 to -0.07). L1 vs B0 exact Mann-Whitney p = 0.016 (uncorrected). Code changes during the series
+(be4812a, 05826a0: probe handlers and comments only) leave the three conditions' behaviour unchanged.
 
-**Running tally (4 + 4):** B0 median -0.70 (range -0.83 to -0.49), L1 median -0.26 (-0.31 to -0.07); no overlap;
-exact Mann-Whitney p = 0.029 (uncorrected; Holm applies once B1 and L1d are in).
+**Summaries:** historical battles send no battle_end, and the server is restarted between runs, so no summary
+was written for any run up to 165125; they were written afterwards from the recordings (same function). From
+the next run the server writes a running summary every 30 s and a final one on exit.
 
 **Observations so far:**
 
