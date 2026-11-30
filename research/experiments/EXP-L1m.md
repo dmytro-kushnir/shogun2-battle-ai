@@ -40,6 +40,15 @@ as in EXP-M-SEKIP (strength difference).
 allied army 10024-10030 left the field at 370 s"; "the second wave arrives from the north at about 370 s"; "keep
 the cavalry off the naginata". The opening plan followed from them.
 
+**Offline preview (2026-11-30, memory `SEKIP-offline`, not used in any battle):** the debrief run in turn over
+the 7 L1 battles (in the order played, about $0.03 each). After 7 battles the lessons hold a timetable of the
+enemy's arrivals (raiders 20002/20003 first, forward matchlocks and swords at 160-300 s, main body at about 300 s,
+second wave from the south-east at 330-380 s, naginata from the north at 450-550 s). They also note the allies
+vanishing at about 370 s and what worked (swarm isolated units, keep cavalry off spears and naginata). One
+lesson is new to every L1 battle: "the long grind from 540 s bled our line; keep reserves fresh for the last
+arrivals". Risk seen: the last battle (the win) dominates the rewritten lessons, with its exact times; the
+instructions ask to keep older lessons that still hold, and the real series will show whether that is enough.
+
 **Caveats:** one series is one learning trajectory; a bad early lesson can carry on. Memory makes the general
 specific to this scenario, so it is not a general ability. B0 and B1 do not learn, so the fair comparison is
 L1m vs L1. Runs after the SEKIP series, so that series is not touched.

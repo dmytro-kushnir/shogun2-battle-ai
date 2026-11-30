@@ -32,17 +32,26 @@ delegation). Target **8 runs per condition**.
 | 20261130-165125 | L1 | 05826a0 | 670 s | 27% | -0.27 | 29 | 3.94 | |
 | 20261130-170343 | B1 | aa1e92f | 500 s | 67% | -0.67 | 43 | 0 | |
 | 20261130-170954 | L1 | aa1e92f | 794 s | 12% | -0.12 | 37 | 4.54 | |
+| 20261130-172054 | B1 | c3ccdce | 952 s | 17% | -0.17 | 93 | 0 | best B1 so far |
+| 20261130-172829 | B0 | 939e553 | 400 s | 73% | -0.73 | - | - | |
+| 20261130-173356 | L1 | 939e553 | 713 s | 0% | **+0.24** | 31 | 3.96 | **WON**: every enemy unit left routing, Ieyasu routed at 703 s; 24% of our men still fighting |
 
-**Running tally (B0 5, B1 3, L1 6):** B0 median -0.72 (range -0.83 to -0.49); B1 median -0.53 (-0.67 to
--0.27); L1 median -0.26 (-0.31 to -0.07). Exact Mann-Whitney, uncorrected: L1 vs B0 p = 0.004, B1 vs B0 p = 0.14,
-L1 vs B1 p = 0.048. Code changes during the series (be4812a, 05826a0: probe handlers and comments; aa1e92f: summary
-writing) leave the three conditions' behaviour unchanged.
+**Running tally (B0 6, B1 4, L1 7):** B0 median -0.73 (range -0.83 to -0.49); B1 median -0.40 (-0.67 to
+-0.17); L1 median -0.25 (-0.31 to +0.24, one win). Exact Mann-Whitney, Holm over the three comparisons: L1 vs B0
+p = 0.004, B1 vs B0 p = 0.076, L1 vs B1 p = 0.11 (raw 0.001, 0.038, 0.11). Code changes during the series
+(be4812a, 05826a0: probe handlers and comments; aa1e92f: summary writing; 939e553: memory, off unless --memory)
+leave the three conditions' behaviour unchanged.
 
 **Summaries:** historical battles send no battle_end, and the server is restarted between runs, so no summary
 was written for any run up to 165125; they were written afterwards from the recordings (same function). From
 the next run the server writes a running summary every 30 s and a final one on exit.
 
 **Observations so far:**
+
+- **First win (L1, 173356):** the general killed the two raiding cavalry units and the forward matchlocks and
+  swords one by one (160-300 s) while the enemy arrived piecemeal. He was ahead by 360-420 s (68% vs 38%) and
+  held on through the late waves until Ieyasu routed. The plays that worked are the ones the lessons of the
+  offline L1m preview name (EXP-L1m).
 
 - The allied Kobayakawa army is removed by the battle script at about 365 s in every run that lasts that long.
 - L1 battles last longer (636-980 s vs 384-722 s) and cost more as they do: the 980 s run took 44 plans, $5.08.
