@@ -40,4 +40,6 @@ here once frozen.
       game's AI, square formation (EXP-D001, case studies C8-C16)
 - [ ] Scripted baseline on the same primitives (B1, EXP-B1) and minimal-prompt ablation (L5)
 - [ ] Framing experiment on replays (EXP-F001)
-- [ ] Analysis script: tables with intervals and tests; architecture and planning-loop diagrams
+- [x] Analysis script across battles (`analyze.py`: win share with Wilson intervals, bootstrap medians, Fisher /
+      Mann-Whitney with Holm, task shares, latency, cost; failure layers from `failure_codes.csv`)
+- [ ] Architecture and planning-loop diagrams
