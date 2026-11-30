@@ -261,10 +261,28 @@ def buildings(name: str) -> list[dict]:
                                         r"position_z='([-\d.]+)'", text)]
 
 
+def outlines(name: str) -> list[dict]:
+    """[{kind, pts: [[x, y], ...]}] of the map's outline lists: "go" (go_outlines.xml) and "non_terrain"
+    (non_terrain_outlines.xml). What they mean is not probed yet: castles and Hakodate have "go" outlines (a guess:
+    impassable areas); the river maps have only "non_terrain" ones (a guess: bridges, fords or water)."""
+    files = _presets().get(name) or {}
+    out = []
+    for kind, f in (("go", "go_outlines.xml"), ("non_terrain", "non_terrain_outlines.xml")):
+        if f not in files:
+            continue
+        text = _read(*files[f]).decode("utf-8", "replace")
+        for block in re.findall(r"<OUTLINE>(.*?)</OUTLINE>", text, re.S):
+            pts = [[round(float(x), 1), round(float(y), 1)]
+                   for x, y in re.findall(r"<position x='([-\d.]+)' y='([-\d.]+)'", block)]
+            if len(pts) >= 2:
+                out.append({"kind": kind, "pts": pts})
+    return out
+
+
 def map_info(fit: dict) -> dict:
-    """What the battle map page needs: the picture's URL and extent, and the buildings."""
+    """What the battle map page needs: the picture's URL and extent, the buildings and the outlines."""
     return {"name": fit["map"], "w": fit["w"], "png": f"/map/{fit['map']}.png", "corr": round(fit["corr"], 4),
-            "err": round(fit["err"], 2), "buildings": buildings(fit["map"])}
+            "err": round(fit["err"], 2), "buildings": buildings(fit["map"]), "outlines": outlines(fit["map"])}
 
 
 # ---------------------------------------------------------------- per battle
@@ -300,6 +318,9 @@ class Locator:
         try:
             if cache.exists():
                 self.result = json.loads(cache.read_text(encoding="utf-8")) or None
+                if self.result and "outlines" not in self.result:  # cached before outlines were read
+                    self.result["outlines"] = outlines(self.result["name"])
+                    cache.write_text(json.dumps(self.result), encoding="utf-8")
             else:
                 fit = recognise(list(self.samples.values()))
                 self.result = map_info(fit) if fit else None

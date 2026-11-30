@@ -63,6 +63,7 @@
     <span id="tlabel">0s</span>
   </div>
   <button id="bTrails" title="where each unit went in the last 30 s">Trails</button>
+  <button id="bRelief" title="the battlefield's terrain under the units">Relief</button>
   <button id="bPics" title="unit pictures from the game on the map (off: symbols)">Pictures</button>
   <span class="legend muted"><span><i class="sw" style="background:var(--ai)"></i>AI (Claude)</span><span><i class="sw" style="background:var(--pl)"></i>player</span><span><i class="sw" style="background:var(--plan)"></i>plan / controlled</span></span>
 </header>
@@ -92,7 +93,8 @@ let mode = 'live', live = null, rep = null, T = 0, playing = false, view = null,
 // uses its own symbols and the raw type keys.
 let NAMES = {units: {}, abilities: {}};
 fetch('/names').then(r => r.ok ? r.json() : null).then(n => { if (n) { NAMES = n; if (view) render(); } }).catch(() => {});
-let showPics = true, showTrails = false;
+let showPics = true, showTrails = false, showRelief = true;
+try { showRelief = localStorage.getItem('s2ai.relief') !== '0'; } catch (e) {}
 const TRAIL_S = 30;
 try { showTrails = localStorage.getItem('s2ai.trails') === '1'; } catch (e) {}
 try { showPics = localStorage.getItem('s2ai.pics') !== '0'; } catch (e) {}
@@ -298,7 +300,7 @@ function render() {
     if (!mapImg || mapImg._src !== mp.png) {
       mapImg = new Image(); mapImg._src = mp.png; mapImg.onload = () => render(); mapImg.src = mp.png;
     }
-    if (mapImg.complete && mapImg.naturalWidth) {
+    if (showRelief && mapImg.complete && mapImg.naturalWidth) {
       const [x0, y0] = P(-mp.w / 2, mp.w / 2);
       ctx.drawImage(mapImg, x0, y0, mp.w * s, mp.w * s);
       mapDrawn = true;
@@ -308,10 +310,18 @@ function render() {
       const [px, py] = P(b.x, b.y), r = Math.max(1.5, 4 * s);
       ctx.fillRect(px - r, py - r, 2 * r, 2 * r);
     }
+    // outline lists from the map's files, meaning not probed yet: "go" in red, "non_terrain" in cyan
+    for (const o of mp.outlines || []) {
+      ctx.strokeStyle = o.kind === 'go' ? '#d0605a' : '#5ab4d0'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      o.pts.forEach(([x, y], i) => { const [px, py] = P(x, y); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
+      ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+    }
     ctx.fillStyle = '#9a968c'; ctx.font = '10px system-ui';
-    ctx.fillText(`map ${mp.name} (the game's terrain; recognised from unit altitudes)`, 8, H - 8);
+    ctx.fillText(`map ${mp.name} (the game's terrain; recognised from unit altitudes)` +
+                 (showRelief ? '' : ' - relief hidden'), 8, H - 8);
   }
-  const ter = mapDrawn ? [] : (view.terrain || []);
+  const ter = (mapDrawn || !showRelief) ? [] : (view.terrain || []);
   if (ter.length) {
     let zlo = Infinity, zhi = -Infinity;
     for (const [, , , z] of ter) { zlo = Math.min(zlo, z); zhi = Math.max(zhi, z); }
@@ -587,6 +597,12 @@ $('bPics').classList.toggle('on', showPics);
 $('bPics').onclick = () => {
   showPics = !showPics; $('bPics').classList.toggle('on', showPics);
   try { localStorage.setItem('s2ai.pics', showPics ? '1' : '0'); } catch (e) {}
+  if (view) render();
+};
+$('bRelief').classList.toggle('on', showRelief);
+$('bRelief').onclick = () => {
+  showRelief = !showRelief; $('bRelief').classList.toggle('on', showRelief);
+  try { localStorage.setItem('s2ai.relief', showRelief ? '1' : '0'); } catch (e) {}
   if (view) render();
 };
 $('bTrails').classList.toggle('on', showTrails);
