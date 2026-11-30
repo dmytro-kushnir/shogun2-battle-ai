@@ -17,6 +17,11 @@ Variants (the sheet: research/experiments/EXP-F001.md):
   F2  ai_assault renamed delegate_to_game_ai (prompt, schema; renamed back before validation)
   F3  assault and ai_assault offered as equals (the wording before 106d8ac: no "fallback", no "Use assault.")
   F4  only the tasks and sections for this battle kind (field: no siege tasks or siege / naval sections)
+Historical cells (a 2 x 2 of prompt then / now x report then / now; F0 is now / now), for points whose report
+was recorded at exactly that time (plans-<battle>.jsonl, the report the general really got):
+  H   the whole prompt of HIST_COMMIT (instructions, schema, rules.md, strategy.md) and the recorded report
+  Hp  the prompt of HIST_COMMIT and the report as built now
+  Hr  the current prompt and the recorded report
 
 Tally: per decision point and variant, the share of plans that use each task in any group, and the share of the
 army's units handed to the game's AI. Each variant is compared with F0 on "the plan delegates any group" (Fisher's
@@ -25,7 +30,9 @@ exact test, Holm-corrected within a point).
 from __future__ import annotations
 
 import argparse
+import ast
 import copy
+import subprocess
 import difflib
 import json
 import random
@@ -56,6 +63,7 @@ POINTS = [
     ("P4", "20261121-172304", 250.0, "field battle, manoeuvring before contact"),
 ]
 DELEGATION = ("ai_assault", "ai_attack", "ai_defend")
+HIST_COMMIT = "106d8ac^"  # the prompt the general had in siege 20261121-095125 (case C10)
 SIEGE_TASKS = {"garrison", "climb", "attack_building", "occupy", "assault", "ai_assault"}
 RENAME = "delegate_to_game_ai"
 
@@ -76,6 +84,44 @@ class Variant:
     instructions: str
     schema: dict
     to_plan: Callable[[dict], dict]  # the model's answer -> a plan in the normal task names
+    report: str = "now"              # "now": built by today's report.py; "recorded": what the general got then
+    appendix: list[str] | None = None  # replaces rules.md + strategy.md (historical prompts)
+
+
+_HIST: dict = {}
+
+
+def historical(commit: str = HIST_COMMIT) -> tuple[str, dict, list[str]]:
+    """(INSTRUCTIONS, PLAN_SCHEMA, [rules.md, strategy.md]) as they were at a commit, read from git."""
+    if commit not in _HIST:
+        show = lambda path: subprocess.run(["git", "show", f"{commit}:{path}"], cwd=REPO, capture_output=True,
+                                           text=True, encoding="utf-8", check=True).stdout
+        tree = ast.parse(show("s2ai/general.py"))
+        ins = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
+                   and any(getattr(t, "id", "") == "INSTRUCTIONS" for t in n.targets))
+        ns: dict = {}
+        exec(compile(show("s2ai/plan.py"), f"{commit}:s2ai/plan.py", "exec"), ns)  # our own code at that commit
+        appendix = []
+        for name in ("rules.md", "strategy.md"):
+            try:
+                appendix.append(show(name))
+            except subprocess.CalledProcessError:
+                pass
+        _HIST[commit] = (ins, ns["PLAN_SCHEMA"], appendix)
+    ins, schema, appendix = _HIST[commit]
+    return ins, copy.deepcopy(schema), list(appendix)
+
+
+def recorded_report(bid: str, at: float) -> str | None:
+    """The report the general really got for the plan asked at battle time `at` (plans-<battle>.jsonl)."""
+    for line in (RUNTIME / f"plans-{bid}.jsonl").read_text(encoding="utf-8").splitlines():
+        try:
+            p = json.loads(line)
+        except ValueError:
+            continue
+        if p.get("report") and abs((p.get("asked_t") or -1) - at) < 0.6:
+            return p["report"]
+    return None
 
 
 def _bullets(text: str) -> tuple[str, list[str], str]:
@@ -113,6 +159,11 @@ def variant(name: str, report: str = "") -> Variant:
     ins, schema = INSTRUCTIONS, copy.deepcopy(PLAN_SCHEMA)
     task = _task_prop(schema)
     same = lambda plan: plan
+    if name in ("H", "Hp"):
+        ins, schema, appendix = historical()
+        return Variant(name, ins, schema, same, "recorded" if name == "H" else "now", appendix)
+    if name == "Hr":
+        return Variant(name, ins, schema, same, "recorded")
     if name == "F0":
         pass
     elif name == "F1":
@@ -153,11 +204,12 @@ def variant(name: str, report: str = "") -> Variant:
             drop.append("Naval battles")
         ins = _join(head, [b for b in bullets if not any(b.startswith(p) for p in drop)])
     else:
-        raise SystemExit(f"unknown variant {name}; known: F0-F4")
+        raise SystemExit(f"unknown variant {name}; known: F0-F4, H, Hp, Hr")
     return Variant(name, ins, schema, same)
 
 
 VARIANTS = ["F0", "F1", "F2", "F3", "F4"]
+HIST_VARIANTS = ["H", "Hp", "Hr"]
 
 
 # ---------------------------------------------------------------- run
@@ -187,7 +239,11 @@ def run(points: list[str], variants: list[str], n: int, model: str, effort: str)
     k = 0
     for name, bid, at, what in todo:
         r = Replayed(RUNTIME / f"battle-{bid}.jsonl", at)
-        print(f"{name} {bid} t={at}: {what} ({len(r.text)} chars of report)")
+        then = recorded_report(bid, at)
+        if then is None and any(variant(v).report == "recorded" for v in variants if v in HIST_VARIANTS):
+            raise SystemExit(f"{name}: no report recorded at t={at} in plans-{bid}.jsonl")
+        print(f"{name} {bid} t={at}: {what} ({len(r.text)} chars of report"
+              + (f", {len(then)} recorded" if then else "") + ")")
         for rep in range(n):
             order = variants[:]
             rng.shuffle(order)
@@ -196,17 +252,19 @@ def run(points: list[str], variants: list[str], n: int, model: str, effort: str)
                 if (name, vn, rep) in done:
                     continue
                 v = variant(vn, r.text)
+                text = then if v.report == "recorded" else r.text
                 general = ClaudeCodeGeneral(model=model, effort=effort, instructions=v.instructions,
-                                            schema=v.schema, variant=f"{vn}")
+                                            schema=v.schema, variant=f"{vn}", appendix=v.appendix)
                 try:
-                    raw, info = general.plan(r.text)
+                    raw, info = general.plan(text)
                 except Exception as e:  # noqa: BLE001 - a failed sample is logged and retried on the next run
                     print(f"  [{k}/{total}] {vn} rep {rep}: FAILED {e}")
                     continue
                 finally:
                     general.close()
                 plan, problems = r.validate(v.to_plan(raw))
-                rec = {"point": name, "battle": bid, "at": at, "variant": vn, "rep": rep, "model": model,
+                rec = {"point": name, "battle": bid, "at": at, "variant": vn, "report": v.report, "rep": rep,
+                       "model": model,
                        "effort": effort, "raw": raw, "plan": plan, "problems": problems, "info": info,
                        "units": sorted(u.id for u in r.units if u.alliance == r.ai)}
                 with SAMPLES.open("a", encoding="utf-8") as f:
@@ -243,7 +301,7 @@ def tally() -> str:
                "|" + "---|" * (len(used) + 5)]
         base = [r for r in rs if r["variant"] == "F0"]
         b1 = sum(_delegates(r) for r in base)
-        vs = [v for v in VARIANTS if any(r["variant"] == v for r in rs)]
+        vs = [v for v in VARIANTS + HIST_VARIANTS if any(r["variant"] == v for r in rs)]
         ps = []
         for v in vs:
             g = [r for r in rs if r["variant"] == v]

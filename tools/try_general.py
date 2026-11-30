@@ -44,7 +44,11 @@ class Replayed:
                 break
         b = self.battle = link.battle
         self.bid = bid
-        self.ai = ai or guess_ai_alliance(start)
+        try:  # the side the server recorded wins over a guess from the armies
+            recorded = json.loads((stream.parent / f"meta-{bid}.json").read_text(encoding="utf-8")).get("ai")
+        except (OSError, ValueError):
+            recorded = None
+        self.ai = ai or recorded or guess_ai_alliance(start)
         self.abilities = unit_abilities()
         stats = unit_stats()
         self.ex = Executor(self.ai, ability_timings(), stats)
