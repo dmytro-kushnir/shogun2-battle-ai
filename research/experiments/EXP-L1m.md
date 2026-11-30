@@ -59,6 +59,7 @@ instructions ask to keep older lessons that still hold, and the real series will
 | 4 | 20261130-182955 | 348fa21 | 3 battles, 12 lessons | 934 s | 0% | +0.02 | 50 | 5.87 + 0.03 | every enemy unit routing at the end, but ours too except one samurai unit (52 men), so the summary says "left unfinished" (both sides under 10%). ahead of the enemy from 240 s to about 700 s; Ieyasu routed at 924 s |
 | 5 | 20261130-184507 | 7b3415a | 4 battles, 12 lessons | 920 s | 24% | -0.24 | 42 | 5.40 + 0.03 | level or ahead until 480 s; from 579 s to 748 s every nearby unit went after Hideaki although the opening plan said "do not chase Hideaki or Ieyasu with the cavalry"; the naginata then broke the army (42% to 8% in 60 s) |
 | 6 | 20261130-203558 | 87545df | 5 battles, 12 lessons | 624 s | 46% | -0.46 | 26 | 3.49 + 0.03 | level or ahead until 420 s; chased Hideaki again at 530-570 s; 53% to 11% at 480-600 s; Mitsunari routed at 614 s |
+| 7 | 20261130-205108 | 791657d | 6 battles, 12 lessons | 638 s | 37% | -0.37 | 29 | 3.77 + 0.03 | level until 480 s; its own debrief: "the fallback west at 400 s was noted in every plan but never executed"; Hideaki cut off beside our bows drew the army again |
 
 Battle 20261130-181025 (572 s) is not part of the series: the game recorded it, but no server was attached (no meta, plans or orders), so the game's AI commanded the army.
 
