@@ -52,7 +52,7 @@ sided, the M1 direction). Secondary = strength difference from Claude's side (Wi
 DUEL-SS: the win share of the AI side should be near 0.5; if it is not, report the side effect next to the
 duel results.
 
-**Runs:** 4 DUEL-SS first (free). Then 12 duels, A and B alternated (6 each, about $4 each). If Claude wins 10 of
+**Runs:** 4 DUEL-SS first (free). Then 12 duels, 6 DUEL-A then 6 DUEL-B (blocks, decided before the first duel, for ease of set-up; the code and settings stay fixed for all 12, so the order should not matter; about $4 each). If Claude wins 10 of
 12, one-sided p = 0.019. With a true win rate of 0.77 (M1), 12 battles find that in about 4 of 10 tries and 20 in
 about 6 of 10, so extend to 20 if the first 12 are close.
 
