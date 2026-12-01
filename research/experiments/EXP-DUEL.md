@@ -42,6 +42,22 @@ logs to `plans-<battle>-enemy.jsonl`. Both use the same executor and validator a
 
 **Control done (4 mirror runs):** the AI side won 2, the player's side 2. No side effect seen; the duels start.
 
+| Run | Condition | Code | Length | Claude's men fighting vs script's | Result for Claude | Strength difference | Plans | $ API-equiv |
+|---|---|---|---|---|---|---|---|---|
+| 20261201-140215 | DUEL-A | e003d99 | 969 s | 15% vs 0% | **won** | +0.15 | 37 | 3.58 |
+| 20261201-140739 | DUEL-A | e003d99 | 762 s | 22% vs 0% | **won** | +0.22 | 27 | 2.60 |
+| 20261201-141229 | DUEL-A | e003d99 | 914 s | 22% vs 0% | **won** | +0.22 | 36 | 3.34 |
+| 20261201-141739 | DUEL-A | e003d99 | 900 s | 23% vs 0% | **won** | +0.23 | 33 | 3.10 |
+| 20261201-142243 | DUEL-A | e003d99 | 482 s | 34% vs 0% | **won** | +0.34 | 17 | 1.65 |
+| 20261201-142550 | DUEL-A | e003d99 | 918 s | 34% vs 0% | **won** | +0.34 | 35 | 3.39 |
+
+**DUEL-A block (Claude on the AI side): 6 of 6 won**, every script unit routed or destroyed, Claude kept 15-34% of
+his men fighting. The battles were played at a raised game speed (battle ids are minutes apart for 13-16
+minutes of battle time); Claude still planned about every 25 s of battle time. A faster game costs the LLM
+(its plan takes wall time) and not the script, so the speed works against Claude.
+
+Run 125150 (castle map, no condition) is the author playing against Claude, not part of this experiment.
+
 The map was not drawn on the map page during these runs: the flat map fit with correlation 0.96-0.97, under
 the 0.98 threshold. Recognition now also accepts a fit with correlation of at least 0.90 when its error is at
 most half that of every other map (lowlands 0.56-0.78 m vs the next map 1.57-1.73 m); Sekigahara and Ehime
