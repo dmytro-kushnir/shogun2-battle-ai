@@ -38,6 +38,9 @@ logs to `plans-<battle>-enemy.jsonl`. Both use the same executor and validator a
 | 20261201-120719 | DUEL-SS | 9c3638d | 360 s | 27 / 3440 vs 15 / 2120 | ahead, 78% vs 42% | **excluded**: armies not the same, stopped at 360 s |
 | 20261201-122106 | DUEL-SS | 1de1649 | 528 s | 15 / 2120 vs 15 / 2120 | lost, 0% vs 58% | mirror |
 | 20261201-122539 | DUEL-SS | 1de1649 | 900 s | 15 / 2120 vs 15 / 2120 | won, 39% vs 9% | mirror |
+| 20261201-123408 | DUEL-SS | 5792e24 | 775 s | 15 / 2120 vs 15 / 2120 | lost, 0% vs 38% | mirror |
+
+**Control done (4 mirror runs):** the AI side won 2, the player's side 2. No side effect seen; the duels start.
 
 The map was not drawn on the map page during these runs: the flat map fit with correlation 0.96-0.97, under
 the 0.98 threshold. Recognition now also accepts a fit with correlation of at least 0.90 when its error is at
