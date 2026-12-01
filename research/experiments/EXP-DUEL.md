@@ -16,7 +16,7 @@ whole experiment, written down below before the first run), one map, the same se
 commands both sides; the human starts the battle and does not command.
 
 - Claude = the AI side: `--commander general --no-delegation --enemy script --condition DUEL-A`
-- Claude = the player's side: `--side player --commander general --no-delegation --enemy script --condition DUEL-B`
+- Claude = alliance 1: `--ai-alliance 1 --commander general --no-delegation --enemy script --condition DUEL-B` (not `--side player`: see the second block below)
 - Control, free: the script against itself, `--commander script --enemy script --condition DUEL-SS`, to see
   whether one side of the map wins by itself.
 
@@ -57,6 +57,31 @@ minutes of battle time); Claude still planned about every 25 s of battle time. A
 (its plan takes wall time) and not the script, so the speed works against Claude.
 
 Run 125150 (castle map, no condition) is the author playing against Claude, not part of this experiment.
+
+**Second block - meant as DUEL-B, ran as DUEL-A (protocol deviation).** The six runs below were launched with
+`--side player`. In a custom battle both armies carry the same handicap (0), so the server could not tell the
+player's army, logged an error and fell back to alliance 2 - the same side as the A block. Claude therefore
+commanded alliance 2 (south, y = -279) in all 12 duels and the side was never swapped. The meta files were
+relabelled DUEL-A (`condition_launched` keeps DUEL-B). The server now refuses `--enemy` with `--side player`;
+the side is chosen with `--ai-alliance 1|2`.
+
+| Run | Launched as | Code | Length | Claude's men fighting vs script's | Result for Claude | Strength difference | Plans | $ API-equiv |
+|---|---|---|---|---|---|---|---|---|
+| 20261201-143536 | DUEL-B | 5f6ae29 | 935 s | 38% vs 0% | **won** | +0.38 | 53 | 5.01 |
+| 20261201-144754 | DUEL-B | 5f6ae29 | 1112 s | 26% vs 0% | **won** | +0.26 | 62 | 5.72 |
+| 20261201-150025 | DUEL-B | 5f6ae29 | 583 s | 51% vs 0% | **won** | +0.51 | 39 | 3.97 |
+| 20261201-151202 | DUEL-B | 5f6ae29 | 726 s | 53% vs 0% | **won** | +0.53 | 47 | 4.72 |
+| 20261201-153316 | DUEL-B | 5f6ae29 | 1934 s | 0% vs 41% | lost | -0.41 | 76 | 5.89 |
+| 20261201-155145 | DUEL-B | 5f6ae29 | 514 s | 65% vs 0% | **won** | +0.65 | 31 | 3.09 |
+
+The lost run: Claude broke the script's cavalry and pressed its spears (183-367 s), but its own melee wore out
+first; from 467 s only the general and a hero were left, and the general held back in the south until the end.
+
+**Results so far (12 duels, all with Claude on alliance 2):** Claude won **11 of 12** (exact binomial,
+one-sided, p = 0.003); median strength difference +0.30. Caveat: the side was not swapped, so the result holds
+for alliance 2 on this map. The control (4 mirror runs of the script, 2-2) shows no advantage of alliance 2 for
+the script, which makes a side effect unlikely but does not rule it out for the LLM. **Next:** 6 true DUEL-B
+runs with Claude on alliance 1 (`--ai-alliance 1`), about $25.
 
 The map was not drawn on the map page during these runs: the flat map fit with correlation 0.96-0.97, under
 the 0.98 threshold. Recognition now also accepts a fit with correlation of at least 0.90 when its error is at

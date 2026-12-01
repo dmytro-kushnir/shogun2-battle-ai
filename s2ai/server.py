@@ -532,6 +532,9 @@ def main() -> None:
                  f"labelled with a table border pasted into the command)")
     if args.enemy != "none" and args.opponent == "gameai":
         ap.error("--enemy commands the other alliance itself: leave out --opponent gameai")
+    if args.enemy != "none" and args.side == "player":
+        # custom battles give both armies the same handicap, so the player's army cannot be told apart
+        ap.error("--enemy: choose Claude's side with --ai-alliance 1 or 2, not --side player")
     if args.memory and args.commander != "general":
         ap.error("--memory needs --commander general")
     if args.side == "player" and args.opponent == "gameai":
@@ -634,11 +637,13 @@ def main() -> None:
                 if battle_id != b.id:
                     write_summary(battle_id)  # the last battle was left without a battle_end
                 ai = args.ai_alliance or guess_ai_alliance(msg)
-                army = None
+                army, side = None, args.side
                 if args.side == "player":
                     pa = player_army(msg)
                     if pa is None:
-                        log.error("--side player: cannot tell the player's army; commanding the AI side")
+                        side = "ai (player's army unknown)"  # recorded: run 20261201-143536 and on were mislabelled
+                        log.error("--side player: cannot tell the player's army (equal handicaps); commanding "
+                                  "alliance %d - for a duel pick the side with --ai-alliance", ai)
                     else:
                         ai, army = pa
                         mark_allies(b.static, ai, army)
@@ -688,7 +693,7 @@ def main() -> None:
                              timings=ability_timings())
                 # for the history view: which side we commanded, and with what
                 (link.runtime / f"meta-{b.id}.json").write_text(json.dumps({
-                    "ai": ai, "army": army, "side": args.side, "general": desc, "commander": args.commander,
+                    "ai": ai, "army": army, "side": side, "general": desc, "commander": args.commander,
                     "opponent": args.opponent, "no_delegation": args.no_delegation, "memory": args.memory,
                     "enemy": args.enemy if enemy is not None else None, "enemy_ai": enemy_ai if enemy else None,
                     "memory_battles": len(memory.load(args.memory, link.runtime)["battles"]) if args.memory else None,
