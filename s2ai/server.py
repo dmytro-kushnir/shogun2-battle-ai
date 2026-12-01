@@ -178,13 +178,42 @@ class PlannerCommander:
         return self.executor.tick(units, battle.state["t"])
 
 
+class NullBoard:
+    """The duel's second commander reports nowhere: the map page shows the first one's plans."""
+
+    def note(self, line: str) -> None:
+        pass
+
+    def update(self, **kw) -> None:
+        pass
+
+
+def other_alliance(start: dict, ai: int) -> int | None:
+    """The one alliance that is not `ai` (a duel needs exactly two)."""
+    others = {a["alliance"] for a in start["armies"]} - {ai}
+    return others.pop() if len(others) == 1 else None
+
+
+def merge_decisions(takes: dict[str, list[int]], decisions: dict[str, tuple | None]) -> tuple | None:
+    """Two commanders, one orders file: each keeps its last take; their orders go out together.
+    -> (take, orders) or None when neither has anything new."""
+    if all(d is None for d in decisions.values()):
+        return None
+    orders = []
+    for k, d in decisions.items():
+        if d is not None:
+            takes[k] = list(d[0])
+            orders += d[1]
+    return sorted(set().union(*takes.values())), orders
+
+
 class ScriptedCommander:
     """Condition B1: the rule general of scripted.py plans every PLAN_S; the same validator and executor as the LLM
     general carry the plan out, and plans are logged in the same format (no cost)."""
 
-    def __init__(self, ai: int, battle_id: str, board: Board, link: GameLink):
+    def __init__(self, ai: int, battle_id: str, board: Board, link: GameLink, tag: str = ""):
         from .scripted import PLAN_S, ScriptedGeneral
-        self.ai, self.board, self.link = ai, board, link
+        self.ai, self.board, self.link, self.tag = ai, board, link, tag
         self.stats = unit_stats()
         self.abilities = unit_abilities()
         self.general = ScriptedGeneral(ai, self.stats, self.abilities)
@@ -193,7 +222,7 @@ class ScriptedCommander:
         self.next_plan_t = 0.0
         self.plans = 0
         self.last_intent = ""
-        self.plan_log = link.runtime / f"plans-{battle_id}.jsonl"
+        self.plan_log = link.runtime / f"plans-{battle_id}{tag}.jsonl"
 
     def extra_summary(self) -> dict:
         return {"cavalry_pullbacks": len(self.executor.pullbacks)}
@@ -212,7 +241,8 @@ class ScriptedCommander:
             plan, problems = validate(raw, ours, enemies, set(), by_id)
             problems += self.executor.set_plan(plan, units, t)
             self.plans += 1
-            self.link.say = plan["intent"]
+            if not self.tag:
+                self.link.say = plan["intent"]
             if plan["intent"] != self.last_intent:
                 self.board.note(f"t={t:.0f}s plan #{self.plans}: {plan['intent']}")
             self.last_intent = plan["intent"]
@@ -288,8 +318,9 @@ class GeneralCommander:
     """The LLM plans in a background thread; the executor carries the latest plan out every tick."""
 
     def __init__(self, ai: int, general, battle_id: str, board: Board, link: GameLink,
-                 min_plan_s: float = 0.0, far_plan_s: float = 0.0, sieges: str = "claude"):
+                 min_plan_s: float = 0.0, far_plan_s: float = 0.0, sieges: str = "claude", tag: str = ""):
         self.ai, self.general, self.battle_id, self.board, self.link = ai, general, battle_id, board, link
+        self.tag = tag  # "-enemy": the second commander of a duel (its own logs, no text in the game)
         self.min_plan_s, self.far_plan_s = min_plan_s, far_plan_s
         self.sieges = sieges              # "game": a siege is left to the game's own AI; "claude": the general
         self.siege: str | None = None     # "attack" / "defend" once the castle is known to be a siege
@@ -306,8 +337,8 @@ class GeneralCommander:
         self.notes: list[tuple[float, str]] = []  # (battle time, note) the general left for its next plans
         self.forward_t: float | None = None  # when a plan last sent a real share of the army forward
         self.plans = 0
-        self.plan_log = link.runtime / f"plans-{battle_id}.jsonl"
-        self.fail_log = link.runtime / f"failures-{battle_id}.jsonl"
+        self.plan_log = link.runtime / f"plans-{battle_id}{tag}.jsonl"
+        self.fail_log = link.runtime / f"failures-{battle_id}{tag}.jsonl"
         self.abilities = unit_abilities()  # {unit type: special abilities}, from the game's database (cached)
 
     def extra_summary(self) -> dict:
@@ -409,7 +440,8 @@ class GeneralCommander:
         if self.far_plan_s and self._far_apart(units):
             wait = max(wait, self.far_plan_s)
         self.next_plan_t = t + wait
-        self.link.say = plan["intent"]
+        if not self.tag:
+            self.link.say = plan["intent"]
         log.info("plan #%d (%.1fs, ~$%.3f API-equivalent): %s", self.plans, info.get("seconds", 0),
                  info.get("api_equiv_usd", 0), plan["intent"])
         for p in problems:
@@ -450,7 +482,8 @@ class GeneralCommander:
             log.info("handing the army back to the game's AI")
             self.handed_back = True
             self.executor.plan = None  # a stale plan must not run on when the general comes back
-            self.link.say = say
+            if not self.tag:
+                self.link.say = say
             self.board.update(plan=None)
 
 
@@ -482,6 +515,10 @@ def main() -> None:
                          "battle AI. The human watches and does not command")
     ap.add_argument("--no-delegation", action="store_true",
                     help="the general cannot hand groups to the game's AI (no ai_* tasks in prompt or schema)")
+    ap.add_argument("--enemy", choices=["none", "script", "general"], default="none",
+                    help="duel (custom battles of two alliances): the other alliance gets this commander too - "
+                         "script: the rule general (B1); general: a second LLM general. The first commander's "
+                         "view is the battle's (summary, map page); the second logs to plans-<battle>-enemy.jsonl")
     ap.add_argument("--memory", metavar="NAME",
                     help="condition L1m: the general reads its lessons from runtime/memory-NAME.json before each "
                          "battle and rewrites them after it (s2ai/memory.py); one NAME per battle set-up")
@@ -493,6 +530,8 @@ def main() -> None:
     if not re.fullmatch(r"[A-Za-z0-9_.-]*", args.condition):
         ap.error(f"--condition {args.condition!r}: letters, digits, '-', '_' and '.' only (two runs were once "
                  f"labelled with a table border pasted into the command)")
+    if args.enemy != "none" and args.opponent == "gameai":
+        ap.error("--enemy commands the other alliance itself: leave out --opponent gameai")
     if args.memory and args.commander != "general":
         ap.error("--memory needs --commander general")
     if args.side == "player" and args.opponent == "gameai":
@@ -521,6 +560,15 @@ def main() -> None:
                                     variant="nodeleg" if args.no_delegation else "")
         log.info("general: %s", general.describe())
 
+    enemy_general = None
+    if args.enemy == "general":
+        from .general import ClaudeCodeGeneral
+        from .general import INSTRUCTIONS, without_delegation
+        from .plan import PLAN_SCHEMA
+        ins, schema = without_delegation(INSTRUCTIONS, PLAN_SCHEMA) if args.no_delegation else (None, None)
+        enemy_general = ClaudeCodeGeneral(model=args.model, effort=args.effort,
+                                          conversation_plans=args.conversation_plans, instructions=ins,
+                                          schema=schema, variant=("nodeleg-" if args.no_delegation else "") + "enemy")
     threading.Thread(target=unit_icons, daemon=True).start()  # unit pictures for the map, made once
     try:
         ability_icons()  # the game's ability icons for the map, extracted once into runtime/icons
@@ -533,6 +581,7 @@ def main() -> None:
     battle_id = None
     army = None  # --side player: the army we command (the rest of our alliance are allies)
     locator, map_sent = None, True
+    enemy, enemy_ai, takes = None, None, {"main": [], "enemy": []}  # --enemy: the duel's second commander
     take: list[int] = []
     last_write = 0.0
     last_tick = -1
@@ -618,6 +667,19 @@ def main() -> None:
                 else:
                     commander = DemoCommander(ai)
                 opponent = GameAIOpponent(ai) if args.opponent == "gameai" else None
+                enemy, enemy_ai, takes = None, None, {"main": [], "enemy": []}
+                if args.enemy != "none":
+                    enemy_ai = other_alliance(msg, ai)
+                    if enemy_ai is None:
+                        log.error("--enemy: this battle has more than two alliances; the enemy stays with the game")
+                    elif args.enemy == "script":
+                        enemy = ScriptedCommander(enemy_ai, b.id, NullBoard(), link, tag="-enemy")
+                    else:
+                        enemy_general.close()
+                        enemy = GeneralCommander(enemy_ai, enemy_general, b.id, NullBoard(), link,
+                                                 args.min_plan_s, args.far_plan_s, args.sieges, tag="-enemy")
+                    if enemy is not None:
+                        log.info("duel: alliance %d: %s; alliance %d: %s", ai, args.commander, enemy_ai, args.enemy)
                 armies = ", ".join(f"a{a['alliance']}/{a['army']}: {a['units']} units hcp {a['handicap']}"
                                    for a in msg["armies"])
                 log.info("battle %s: %d units [%s]; commanding alliance %d", b.id, len(msg["units"]), armies, ai)
@@ -628,6 +690,7 @@ def main() -> None:
                 (link.runtime / f"meta-{b.id}.json").write_text(json.dumps({
                     "ai": ai, "army": army, "side": args.side, "general": desc, "commander": args.commander,
                     "opponent": args.opponent, "no_delegation": args.no_delegation, "memory": args.memory,
+                    "enemy": args.enemy if enemy is not None else None, "enemy_ai": enemy_ai if enemy else None,
                     "memory_battles": len(memory.load(args.memory, link.runtime)["battles"]) if args.memory else None,
                     "condition": args.condition, "commit": code_commit,
                     "settings": {k: getattr(args, k) for k in ("model", "effort", "conversation_plans",
@@ -660,6 +723,13 @@ def main() -> None:
                 except Exception:  # noqa: BLE001 - a bad plan or state must not stop the server mid-battle
                     log.exception("commander failed on tick %s", last_tick)
                     decision = None
+                if enemy is not None:
+                    try:
+                        second = enemy.decide(b)
+                    except Exception:  # noqa: BLE001
+                        log.exception("duel: the enemy commander failed on tick %s", last_tick)
+                        second = None
+                    decision = merge_decisions(takes, {"main": decision, "enemy": second})
                 if opponent is not None:
                     try:
                         extra = opponent.decide(b)

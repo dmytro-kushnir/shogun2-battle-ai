@@ -895,6 +895,21 @@ def test_memory_debrief():
     assert "fought it 1 time(s)" in block and "- lesson 0" in block and "OPENING PLAN" in block
 
 
+def test_duel_merge():
+    from s2ai.server import merge_decisions, other_alliance
+    assert other_alliance({"armies": [{"alliance": 1}, {"alliance": 2}]}, 2) == 1
+    assert other_alliance({"armies": [{"alliance": 1}, {"alliance": 2}, {"alliance": 3}]}, 2) is None
+    takes = {"main": [], "enemy": []}
+    assert merge_decisions(takes, {"main": None, "enemy": None}) is None
+    d = merge_decisions(takes, {"main": ([10001, 10002], [{"cmd": "halt", "unit": 10001}]), "enemy": None})
+    assert d == ([10001, 10002], [{"cmd": "halt", "unit": 10001}])
+    # the enemy plans later: the first commander's units stay taken, both orders lists go out together
+    d = merge_decisions(takes, {"main": None, "enemy": ([20001], [{"cmd": "halt", "unit": 20001}])})
+    assert d == ([10001, 10002, 20001], [{"cmd": "halt", "unit": 20001}])
+    d = merge_decisions(takes, {"main": ([], []), "enemy": None})  # the first hands its army back
+    assert d == ([20001], [])
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
