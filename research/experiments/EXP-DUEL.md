@@ -23,10 +23,24 @@ commands both sides; the human starts the battle and does not command.
 The first commander's view is the battle's view (summary, map page, "AI men left" = Claude's men). The second
 logs to `plans-<battle>-enemy.jsonl`. Both use the same executor and validator as in M1, without delegation.
 
-**Fixed before the first run** (to fill in):
-- Map:
-- Armies (both sides):
-- Settings (funds, time of day, weather, difficulty):
+**Fixed before the first run:**
+- Map: sho_mp_lowlands (recognised from unit altitudes; flat, about 11 m of relief where the armies fight)
+- Armies (both sides): clan Shimazu, the same army, 15 units, 2120 men (as in run 115127)
+- Settings (funds, time of day, weather, difficulty): to confirm with the author
+
+## Runs
+
+| Run | Condition | Code | Length | Units / men, AI side vs player side | Result (AI side) | Note |
+|---|---|---|---|---|---|---|
+| 20261201-115127 | DUEL-SS | 9c3638d | 822 s | 15 / 2120 vs 15 / 2120 | won, 44% vs 0% fighting | mirror |
+| 20261201-115617 | DUEL-SS | 9c3638d | 842 s | 24 / 2600 vs 15 / 2120 | won, 74% vs 2% | **excluded**: armies not the same |
+| 20261201-120310 | DUEL-SS | 9c3638d | 474 s | 31 / 3840 vs 15 / 2120 | won, 72% vs 0% | **excluded**: armies not the same |
+| 20261201-120719 | DUEL-SS | 9c3638d | 360 s | 27 / 3440 vs 15 / 2120 | ahead, 78% vs 42% | **excluded**: armies not the same, stopped at 360 s |
+
+The map was not drawn on the map page during these runs: the flat map fit with correlation 0.96-0.97, under
+the 0.98 threshold. Recognition now also accepts a fit with correlation of at least 0.90 when its error is at
+most half that of every other map (lowlands 0.56-0.78 m vs the next map 1.57-1.73 m); Sekigahara and Ehime
+are recognised as before.
 
 **Outcome:** primary = Claude's win share over the decided battles, with an exact binomial test against 0.5 (one
 sided, the M1 direction). Secondary = strength difference from Claude's side (Wilcoxon signed-rank against 0).

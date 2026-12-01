@@ -37,6 +37,7 @@ GRID = 33                 # the index keeps GRID x GRID raw heights per map (eve
 MIN_SAMPLES = 60          # distinct unit positions needed before trying to recognise the map
 MAX_ERR_M = 1.5           # mean |error| of the best fit on the coarse grid to accept it
 MIN_CORR = 0.98
+MARGIN, MIN_CORR_CLEAR = 2.0, 0.90  # or: error at most half the next map's, correlation at least 0.90
 PICTURE_PX = 513          # the map picture's size (4 m per pixel on a 2048 m map)
 PRESETS = "battleterrain\\presets\\"
 
@@ -185,16 +186,24 @@ def _fit(hs: list[float], zs: list[float]) -> tuple[float, float, float, float]:
 
 def recognise(samples: list[tuple[float, float, float]]) -> dict | None:
     """The preset map these (x, y, ground z) samples were taken on -> {map, w, k, b, corr, err} or None."""
-    best = None
+    fits = []
     for name, m in index().items():
         pairs = [(h, z) for x, y, z in samples if (h := _coarse(m, x, y)) is not None]
         if len(pairs) < len(samples) * 0.9:
             continue
         k, b, corr, err = _fit([p[0] for p in pairs], [p[1] for p in pairs])
-        if k > 0 and (best is None or err < best["err"]):
-            best = {"map": name, "w": m["w"], "k": k, "b": b, "corr": corr, "err": err}
-    if best is None or best["err"] > MAX_ERR_M or best["corr"] < MIN_CORR:
-        log.info("battle map: no preset map fits (best %s)", best)
+        if k > 0:
+            fits.append({"map": name, "w": m["w"], "k": k, "b": b, "corr": corr, "err": err})
+    fits.sort(key=lambda f: f["err"])
+    best = fits[0] if fits else None
+    # the next map with other ground (variants such as *_no_kbs share the height map, so the same error)
+    runner = next((f for f in fits[1:] if f["err"] > best["err"] * 1.01 + 1e-6), None) if best else None
+    # flat maps (lowlands: 11 m of relief under the units) fit with a lower correlation; a clear lead over
+    # every other map is then enough
+    clear = runner is None or runner["err"] >= MARGIN * best["err"]
+    if best is None or best["err"] > MAX_ERR_M or (best["corr"] < MIN_CORR and not (
+            clear and best["corr"] >= MIN_CORR_CLEAR)):
+        log.info("battle map: no preset map fits (best %s, next %s)", best, runner)
         return None
     return best
 

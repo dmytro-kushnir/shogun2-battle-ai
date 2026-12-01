@@ -92,7 +92,7 @@ def summarize(bid: str, runtime: Path = RUNTIME, extra: dict | None = None) -> d
     orders = _jsonl(runtime / f"orders-{bid}.jsonl")
     out = {
         "battle": bid, "general": meta.get("general", ""), "ai_alliance": ai,
-        "commander": meta.get("commander", ""), "opponent": meta.get("opponent", "human"),
+        "commander": meta.get("commander", ""), "opponent": ("duel-" + meta["enemy"]) if meta.get("enemy") else meta.get("opponent", "human"),
         "condition": meta.get("condition", ""), "commit": meta.get("commit", ""),
         "duration_s": round(last.get("t", 0)), "ended": ended, "result": result,
         "ai": a, "player": p,
