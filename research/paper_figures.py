@@ -180,6 +180,40 @@ def fig_duel(out: Path) -> None:
     plt.close(fig)
 
 
+def fig_memory_duel(out: Path) -> None:
+    """DUEL-Bm: strength difference per battle of the series, with DUEL-B and the northern mirror for reference."""
+    rows = duel_rows()
+    metas = _metas()
+    series = sorted(bid for bid, m in metas.items() if m.get("condition") == "DUEL-Bm" and not m.get("note"))
+    ys = []
+    for bid in series:
+        s = _summary(bid)
+        ys.append(s["ai"]["fighting_share"] - s["player"]["fighting_share"])
+    fig, ax = plt.subplots(figsize=(7.2, 2.8))
+    ref = [("DUEL-B", 1, "LLM, no memory (DUEL-B)", BLUE_LIGHT), ("DUEL-SS", 1, "script (mirror control)", GRID)]
+    for k, (cond, side, label, color) in enumerate(ref):
+        ds = [r["diff"] for r in rows if r["condition"] == cond and r["side"] == side]
+        med = st.median(ds)
+        ax.axhline(med, color=MUTED if k else BLUE, lw=1, ls="--" if k else ":")
+        ax.text(len(ys) + 0.4, med + 0.03, f"{label}, median {med:+.2f}", va="bottom", ha="right", fontsize=7.5,
+                color=INK)
+    ax.plot(range(1, len(ys) + 1), ys, color=BLUE, lw=1.5, marker="o", ms=6, zorder=3)
+    ax.axhline(0, color=MUTED, lw=0.8)
+    ax.set_xticks(range(1, len(ys) + 1))
+    ax.set_xlabel("battle of the series (memory starts empty before battle 1)")
+    ax.set_ylabel("strength difference")
+    ax.set_ylim(-0.6, 0.6)
+    ax.set_xlim(0.6, len(ys) + 0.4)
+    ax.grid(axis="y", color=GRID, lw=0.6)
+    ax.set_axisbelow(True)
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+    fig.tight_layout()
+    fig.savefig(out / "fig-memory-duel.png", dpi=300, bbox_inches="tight")
+    fig.savefig(out / "fig-memory-duel.svg", bbox_inches="tight")
+    plt.close(fig)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "figures")
@@ -188,6 +222,7 @@ def main() -> None:
     fig_architecture(args.out)
     print("latency:", fig_latency(args.out))
     fig_duel(args.out)
+    fig_memory_duel(args.out)
     print("duels:", [(r["battle"], r["condition"], r["side"], round(r["diff"], 2)) for r in duel_rows()])
     print("figures in", args.out)
 
