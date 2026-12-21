@@ -186,8 +186,9 @@ def draw_snapshot(bid: str, t: float, ax=None, title: bool = True):
     ax.text(mx + side / 2 - side * 0.04, my + side / 2 - side * 0.05, "N ↑", ha="right", fontsize=10,
             fontweight="bold")
 
-    legend = [Line2D([], [], marker="s", ls="", color=AI, label="AI general (commanded side)"),
-              Line2D([], [], marker="s", ls="", color=PLAYER, label="opponent"),
+    own, other = side_names(bid)
+    legend = [Line2D([], [], marker="s", ls="", color=AI, label=f"{own} (commanded side)"),
+              Line2D([], [], marker="s", ls="", color=PLAYER, label=other),
               Line2D([], [], marker="s", ls="", color=AI, alpha=0.3, label="routing")]
     kinds = {report.building_kind(b.get("name")) for b in forts}
     for k in ("gate", "tower", "wall", "keep"):
@@ -206,6 +207,20 @@ def draw_snapshot(bid: str, t: float, ax=None, title: bool = True):
     return ax
 
 
+def side_names(bid: str) -> tuple[str, str]:
+    """Legend names of the commanded side and its opponent, from the run's meta."""
+    m = meta(bid)
+    own = {"general": "LLM general", "script": "scripted general", "none": "game's battle AI"}.get(
+        m.get("commander", ""), "commanded side")
+    if m.get("enemy"):
+        other = {"script": "scripted general", "general": "LLM general"}[m["enemy"]]
+    elif m.get("side") == "player" or m.get("opponent") == "gameai":
+        other = "game's battle AI"
+    else:
+        other = "human player"
+    return own, other
+
+
 def draw_timeline(bid: str):
     """Men still fighting per side over time, with the moments new plans arrived."""
     ts, mine, theirs, ai = [], [], [], None
@@ -219,8 +234,9 @@ def draw_timeline(bid: str):
     if not ts:
         raise SystemExit(f"no states in battle {bid}")
     fig, ax = plt.subplots(figsize=(8, 3.2))
-    ax.plot(ts, mine, color=AI, lw=1.8, label=f"AI side ({meta(bid).get('general', 'AI')})")
-    ax.plot(ts, theirs, color=PLAYER, lw=1.8, label=f"opponent ({meta(bid).get('opponent', 'human')})")
+    own, other = side_names(bid)
+    ax.plot(ts, mine, color=AI, lw=1.8, label=own)
+    ax.plot(ts, theirs, color=PLAYER, lw=1.8, label=other)
     for p in _jsonl(RUNTIME / f"plans-{bid}.jsonl"):
         if "plan" in p:
             ax.axvline(p["t"], color="#999999", lw=0.5, alpha=0.6, zorder=0)
