@@ -231,7 +231,7 @@ function renderStrip() {
     stripGeo.pts.push([x, y, m]);
   }
   sx.strokeStyle = '#fff'; sx.lineWidth = 1; sx.beginPath(); sx.moveTo(X(T), 0); sx.lineTo(X(T), H); sx.stroke();
-  const label = 'men fighting: AI red, player blue · top row: decisions · bottom row: what happened';
+  const label = `men fighting: ${$('lgOwn').textContent} red, ${$('lgOther').textContent} blue · top row: decisions · bottom row: what happened`;
   sx.font = '10px system-ui'; sx.textAlign = 'left'; sx.textBaseline = 'alphabetic';
   const lw = sx.measureText(label).width;
   sx.fillStyle = '#181a1fdd'; sx.fillRect(L, cy0 - 1, lw + 8, 13);
