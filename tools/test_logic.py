@@ -910,6 +910,28 @@ def test_duel_merge():
     assert d == ([20001], [])
 
 
+def test_speed_meter():
+    from s2ai.speed import SpeedMeter
+    m = SpeedMeter()
+    assert m.summary() is None and m.current() is None
+    wall, t = 0.0, 0.0
+    for _ in range(120):  # 60 s of wall time at 1x, a tick every 0.5 s of battle time
+        wall, t = wall + 0.5, t + 0.5
+        m.add(t, wall)
+    m.add(t, wall)  # the same tick seen twice is ignored
+    for _ in range(60):  # 30 s of wall time paused
+        wall += 0.5
+        m.add(t, wall)
+    for _ in range(240):  # 30 s of wall time at 4x
+        wall, t = wall + 0.125, t + 0.5
+        m.add(t, wall)
+    assert abs(m.current() - 4.0) < 0.01
+    s = m.summary()
+    assert abs(s["mean"] - 2.0) < 0.1, s  # (60 + 120 battle s) / 90 running wall s
+    assert 25 <= s["paused_s"] <= 35 and s["max"] == 4.0 and abs(s["share_raised"] - 1 / 3) < 0.05, s
+    assert s["battle_s"] == 180, s
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

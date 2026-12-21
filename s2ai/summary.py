@@ -106,6 +106,10 @@ def summarize(bid: str, runtime: Path = RUNTIME, extra: dict | None = None) -> d
         "plan_problems": sum(len(x.get("problems") or []) for x in plans),
         "abilities_used": sum(1 for o in orders for c in o.get("orders", []) if c.get("cmd") == "ability"),
     }
+    try:  # battle time against wall time, measured by the server (s2ai/speed.py); absent for older battles
+        out["game_speed"] = json.loads((runtime / f"speed-{bid}.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        out["game_speed"] = None
     out.update(extra or {})
     return out
 

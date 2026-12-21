@@ -35,6 +35,7 @@ from .gamedata import Shogun2Assets, ability_icons, ability_timings, unit_abilit
 from .link import GameLink
 from .plan import validate
 from .summary import summarize
+from .speed import SpeedMeter
 from .viewer import Board, lan_addresses, serve
 
 log = logging.getLogger("s2ai")
@@ -588,6 +589,7 @@ def main() -> None:
     take: list[int] = []
     last_write = 0.0
     last_tick = -1
+    meter, speed_said = SpeedMeter(), None  # game speed: battle time against wall time (s2ai/speed.py)
     log.info("waiting for a battle (runtime: %s)", link.runtime)
     summarized: set[str] = set()
 
@@ -600,6 +602,9 @@ def main() -> None:
         if final:
             summarized.add(bid)
         try:
+            gs = meter.summary() if bid == battle_id else None
+            if gs:
+                (link.runtime / f"speed-{bid}.json").write_text(json.dumps(gs), encoding="utf-8")
             extra = commander.extra_summary() if hasattr(commander, "extra_summary") else {}
             sm = summarize(bid, link.runtime, extra)
             if sm:
@@ -636,6 +641,7 @@ def main() -> None:
                                 repo_commit, code_commit)
                 if battle_id != b.id:
                     write_summary(battle_id)  # the last battle was left without a battle_end
+                meter, speed_said = SpeedMeter(), None
                 ai = args.ai_alliance or guess_ai_alliance(msg)
                 army, side = None, args.side
                 if args.side == "player":
@@ -719,6 +725,7 @@ def main() -> None:
                 mark_allies(b.static, commander.ai, army)  # reinforcements of allied armies too
             if b.state["tick"] != last_tick:
                 last_tick = b.state["tick"]
+                meter.add(b.state["t"])
                 locator.add_state(b.state)
                 if locator.done and not map_sent:
                     map_sent = True
@@ -769,6 +776,12 @@ def main() -> None:
                     for u in units if u.alive], buildings=map_buildings(b.buildings, ai))
                 if last_tick % SUMMARY_TICKS == 0:
                     write_summary(battle_id, final=False)
+                if last_tick % 20 == 0:  # every 10 s of battle time: say when the game speed changes
+                    v = meter.current()
+                    band = None if v is None else round(v * 2) / 2
+                    if band is not None and band != speed_said:
+                        speed_said = band
+                        log.info("game speed: about %.1fx (battle time per wall second)", v)
                 if last_tick % 10 == 0:  # every 5 s: the learned ground heights
                     board.update(terrain=b.terrain.cells())
         time.sleep(POLL_S)
