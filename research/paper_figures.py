@@ -83,11 +83,11 @@ def fig_architecture(out: Path) -> None:
 
 
 def study_plans() -> dict[str, list[dict]]:
-    """Plans of the study's LLM runs (conditions L1, L1m, DUEL-A and DUEL-B)."""
-    keep = ("L1-SEKIP", "L1m-SEKIP", "DUEL-A", "DUEL-B")
+    """Plans of the study's LLM runs (conditions L1, L1m, DUEL-A, DUEL-B and DUEL-Bm; runs marked with a note are outside a series)."""
+    keep = ("L1-SEKIP", "L1m-SEKIP", "DUEL-A", "DUEL-B", "DUEL-Bm")
     out: dict[str, list[dict]] = {}
     for bid, m in _metas().items():
-        if m.get("condition") in keep and m.get("commander") == "general":
+        if m.get("condition") in keep and m.get("commander") == "general" and not (m.get("condition") == "DUEL-Bm" and m.get("note")):
             p = RUNTIME / f"plans-{bid}.jsonl"
             if p.exists():
                 out[bid] = [json.loads(line) for line in p.read_text(encoding="utf-8").splitlines() if line]
@@ -146,9 +146,9 @@ def fig_duel(out: Path) -> None:
     """Side-matched duels: per alliance, the scripted general in the mirror control and the LLM general."""
     rows = duel_rows()
     groups = [("DUEL-SS", 2, "script, south (alliance 2)\nmirror control", MUTED),
-              ("DUEL-A", 2, "LLM, south (alliance 2)", BLUE),
+              ("DUEL-A", 2, "LLM, south (alliance 2)", RED),
               ("DUEL-SS", 1, "script, north (alliance 1)\nmirror control", MUTED),
-              ("DUEL-B", 1, "LLM, north (alliance 1)", BLUE)]
+              ("DUEL-B", 1, "LLM, north (alliance 1)", RED)]
     fig, ax = plt.subplots(figsize=(7.2, 3.2))
     n = len(groups)
     for i, (cond, side, label, color) in enumerate(groups):
@@ -194,10 +194,10 @@ def fig_memory_duel(out: Path) -> None:
     for k, (cond, side, label, color) in enumerate(ref):
         ds = [r["diff"] for r in rows if r["condition"] == cond and r["side"] == side]
         med = st.median(ds)
-        ax.axhline(med, color=MUTED if k else BLUE, lw=1, ls="--" if k else ":")
+        ax.axhline(med, color=MUTED if k else RED, lw=1, ls="--" if k else ":")
         ax.text(len(ys) + 0.4, med + 0.03, f"{label}, median {med:+.2f}", va="bottom", ha="right", fontsize=7.5,
                 color=INK)
-    ax.plot(range(1, len(ys) + 1), ys, color=BLUE, lw=1.5, marker="o", ms=6, zorder=3)
+    ax.plot(range(1, len(ys) + 1), ys, color=RED, lw=1.5, marker="o", ms=6, zorder=3)
     ax.axhline(0, color=MUTED, lw=0.8)
     ax.set_xticks(range(1, len(ys) + 1))
     ax.set_xlabel("battle of the series (memory starts empty before battle 1)")
