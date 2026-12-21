@@ -368,5 +368,6 @@ class ClaudeCodeGeneral:
         self.total_cost += cost
         info = {"seconds": round(time.monotonic() - t0, 1), "api_equiv_usd": cost,
                 "tokens_in": u.get("input_tokens", 0) + u.get("cache_read_input_tokens", 0)
-                + u.get("cache_creation_input_tokens", 0), "tokens_out": u.get("output_tokens", 0)}
+                + u.get("cache_creation_input_tokens", 0), "tokens_out": u.get("output_tokens", 0),
+                "model": sorted((ev.get("modelUsage") or {}).keys())}  # the exact model id behind the alias
         return data, info
