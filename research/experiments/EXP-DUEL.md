@@ -80,8 +80,38 @@ first; from 467 s only the general and a hero were left, and the general held ba
 **Results so far (12 duels, all with Claude on alliance 2):** Claude won **11 of 12** (exact binomial,
 one-sided, p = 0.003); median strength difference +0.30. Caveat: the side was not swapped, so the result holds
 for alliance 2 on this map. The control (4 mirror runs of the script, 2-2) shows no advantage of alliance 2 for
-the script, which makes a side effect unlikely but does not rule it out for the LLM. **Next:** 6 true DUEL-B
-runs with Claude on alliance 1 (`--ai-alliance 1`), about $25.
+the script, which makes a side effect unlikely but does not rule it out for the LLM.
+
+**DUEL-B (2026-12-21, commit 0fb4deb, Claude on alliance 1, confirmed in the log).** Game speed measured by
+the server: 2.8-3.0x mean per battle (the game's 4x setting).
+
+| battle | condition | commit | duration | fighting share (Claude vs script) | result | diff | plans | ~$ |
+|---|---|---|---|---|---|---|---|---|
+| 20261221-085810 | DUEL-B | 0fb4deb | 554 s | 34% vs 0% | **won** | +0.34 | 22 | 2.20 |
+| 20261221-090201 | DUEL-B | 0fb4deb | 732 s | 0% vs 37% | lost | -0.37 | 31 | 2.82 |
+| 20261221-090727 | DUEL-B | 0fb4deb | 707 s | 0% vs 45% | lost | -0.45 | 32 | 2.80 |
+| 20261221-091220 | DUEL-B | 0fb4deb | 498 s | 0% vs 44% | lost | -0.44 | 20 | 1.81 |
+| 20261221-091551 | DUEL-B | 0fb4deb | 1276 s | 3% vs 0% | won (pyrrhic; summary: "left unfinished", both under 10%) | +0.03 | 57 | 4.54 |
+| 20261221-092346 | DUEL-B | 0fb4deb | 570 s | 0% vs 42% | lost | -0.42 | 25 | 2.36 |
+
+The server process exited (code 1, no traceback in its log) at 09:27, about 570 s into the last run, with
+Claude's side already at 0% fighting; that summary is the running one written at 570 s.
+
+The losses follow one pattern: Claude breaks the flanking cavalry and the swordsmen early, then commits all its
+melee, keeps finishing single wounded units, and from about 400-450 s fights with archers alone. The script's
+four bow units and general stood about 150 m back unengaged (the script holds its missiles), and Claude never
+went for them.
+
+**Results (18 duels):**
+- DUEL-A (alliance 2): 11 of 12 won, median +0.30, binomial p = 0.003, Wilcoxon one-sided p = 0.008.
+- DUEL-B (alliance 1): 2 of 6 won, median -0.39, binomial p = 0.89, Wilcoxon p = 0.95, Wilson CI 0.10-0.70.
+- A+B: 13 of 18, median +0.23, binomial p = 0.048, Wilcoxon p = 0.18.
+- A vs B: exact Mann-Whitney p = 0.007. **The side matters.** The caveat above came true: "the LLM beats
+  the script" holds for alliance 2 only. Not settled: whether the cause is the
+  map (the script's 2-2 mirror control has 4 runs only), a side-dependent part of our pipeline (report frame,
+  prompt wording about north/south), or the speed (DUEL-B ran at a measured ~3x; DUEL-A's speed was not measured,
+  log spacing says at least 2.6-3x for its first block). **Next:** more free DUEL-SS mirrors (to 10) and a check
+  of the report for side-dependent wording, before any claim.
 
 The map was not drawn on the map page during these runs: the flat map fit with correlation 0.96-0.97, under
 the 0.98 threshold. Recognition now also accepts a fit with correlation of at least 0.90 when its error is at
