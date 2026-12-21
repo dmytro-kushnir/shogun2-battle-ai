@@ -172,3 +172,36 @@ battle).
 - **Process measure (does it hold the ground):** mean y of the LLM's living units at 300 s; the DUEL-B runs
   and mirrors had the northern army at y < 0 (south of the river) by then. Held = mean y > 0.
 - **Also reported:** whether the lessons mention the river / high ground, and whether the plans follow them.
+
+### DUEL-Bm results (8 pre-registered runs, 2026-12-21, commit 88fdf00)
+
+Excluded: 20261221-142530 (restarted by the author after 8 s, no plans). A ninth run (20261221-173242) was
+started after the series and is not part of it.
+
+| # | battle | diff | north army mean y, 200-600 s | measured speed |
+|---|---|---|---|---|
+| 1 | 20261221-141156 | +0.00 (3 men vs 0; 2308 s, mutual wipe-out) | +5 | 3.17x |
+| 2 | 20261221-142615 | +0.16 | +81 | 3.04x |
+| 3 | 20261221-143333 | +0.17 | +168 | 3.08x |
+| 4 | 20261221-144052 | +0.18 | +78 | 3.05x |
+| 5 | 20261221-145517 | +0.32 | +5 | 3.07x |
+| 6 | 20261221-150217 | +0.36 | +206 | 2.56x |
+| 7 | 20261221-151132 | +0.35 | +250 | 1.98x |
+| 8 | 20261221-152446 | +0.46 | +76 | 2.98x |
+
+- 7 clear wins and one draw-like first battle; median +0.25 (DUEL-B: 2 of 6, median -0.39).
+- **Learning trend:** Spearman rho = 0.98 over battle number, one-sided exact permutation p < 0.001.
+- **vs DUEL-B** (same side, no memory): exact Mann-Whitney p = 0.020.
+- **vs the script from the north** (10 mirror views, median -0.24): p = 0.10, not significant at 0.05.
+- **Process:** the northern army stayed north of the centre (mean y > 0 over 200-600 s) in 8 of 8 DUEL-Bm runs,
+  1 of 6 DUEL-B, 2 of 10 mirrors. But holding alone does not explain the wins: over all northern armies,
+  held vs crossed, median +0.17 vs -0.19, p = 0.64 (the two mirrors that held lost).
+- **What the lessons say:** nothing about the river, height or ground. They are the opponent's timetable
+  (riders at 175-250 s, samurai and hero from the west at 260-300 s, spears and archers from the south at
+  350-450 s) and how to fight each wave in turn (focus fire, banzai on contact, general behind, 3-4 swords per
+  target, no chasing). The opening plan after battle 8 even says "advance the compact block to midfield by about
+  110 s". Reading: the general learned to beat the scripted general's arrival in waves (defeat in detail),
+  which also kept it on its own side; it did not learn the terrain.
+- **Caveat:** the scripted general is deterministic, so its timetable is learnable; this is learning against one
+  fixed opponent on one map, not general skill. Contrast with L1m-SEKIP, where correct lessons were not acted on:
+  here the lessons are a timetable plus an opening plan that the first plans follow.
