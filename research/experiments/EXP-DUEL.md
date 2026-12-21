@@ -128,3 +128,31 @@ duel results.
 about 6 of 10, so extend to 20 if the first 12 are close.
 
 **Paper role:** RQ2 head to head (LLM vs script on the same primitives).
+
+## Side control: 6 more mirror runs (2026-12-21, commit b0ab5f5)
+
+Script against script, same settings (Normal difficulty, author's 4x setting; measured 2.1-3.0x).
+Alliance 2 minus alliance 1 fighting share:
+
+| battle | result for alliance 2 | diff | duration | measured speed |
+|---|---|---|---|---|
+| 20261221-095709 | won | +0.14 | 1213 s | 2.07x |
+| 20261221-100753 | won | +0.46 | 934 s | 2.22x |
+| 20261221-102950 | won | +0.19 | 1221 s | 2.81x |
+| 20261221-104918 | lost | -0.35 | 746 s | 2.63x |
+| 20261221-105627 | won | +0.28 | 1426 s | 2.77x |
+| 20261221-110620 | won | +0.48 | 961 s (running summary; alliance 1 at 0% fighting, server stopped before the end screen) | 3.02x |
+
+**All 10 mirrors:** alliance 2 won 7 of 10, median +0.24 (two-sided binomial p = 0.34, Wilson 0.40-0.89):
+not significant alone, but the direction and size match the A/B gap.
+
+**Side-matched comparison** (Claude's diff against the script's diff on the same alliance):
+- Claude on alliance 2 (DUEL-A, 12): median +0.30 vs script on alliance 2 +0.24; exact Mann-Whitney p = 0.41.
+- Claude on alliance 1 (DUEL-B, 6): median -0.39 vs script on alliance 1 -0.24; p = 0.71.
+
+**Conclusion (replaces "11 of 12" as the duel finding):** on this map, alliance 2 has an advantage that the
+script itself shows; once the side is controlled, the LLM general is **not distinguishable** from the scripted
+general (no significant difference either way). The 11-of-12 result was mostly the side. Lesson for the
+paper: a duel must swap sides (balanced A/B), and the comparison is against a side-matched control, not 0.
+Causes of the side advantage are not known (terrain of the deployment zones, or the game's handling of the
+player's army vs the AI army); difficulty was Normal (no AI bonuses, checked by the author).
