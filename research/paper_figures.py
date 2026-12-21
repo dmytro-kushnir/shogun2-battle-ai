@@ -83,8 +83,8 @@ def fig_architecture(out: Path) -> None:
 
 
 def study_plans() -> dict[str, list[dict]]:
-    """Plans of the study's LLM runs (conditions L1, L1m and DUEL-A on code from the main runs)."""
-    keep = ("L1-SEKIP", "L1m-SEKIP", "DUEL-A")
+    """Plans of the study's LLM runs (conditions L1, L1m, DUEL-A and DUEL-B)."""
+    keep = ("L1-SEKIP", "L1m-SEKIP", "DUEL-A", "DUEL-B")
     out: dict[str, list[dict]] = {}
     for bid, m in _metas().items():
         if m.get("condition") in keep and m.get("commander") == "general":
@@ -122,6 +122,8 @@ def fig_latency(out: Path) -> dict:
 
 
 def duel_rows() -> list[dict]:
+    """One row per duel; diff is from the side of alliance `side` (the LLM's alliance in DUEL-A/B; both sides of a
+    mirror DUEL-SS run appear, one row each, diff mirrored)."""
     rows = []
     for bid, m in _metas().items():
         c = m.get("condition", "")
@@ -131,38 +133,47 @@ def duel_rows() -> list[dict]:
         if not s:
             continue
         diff = s["ai"]["fighting_share"] - s["player"]["fighting_share"]
-        rows.append({"battle": bid, "condition": c, "diff": diff, "launched": m.get("condition_launched", c),
-                     "won": s["player"]["fighting_share"] == 0 and s["ai"]["fighting_share"] > 0})
+        main_side = m.get("ai") or 2
+        if c == "DUEL-SS":
+            for side, d in ((main_side, diff), (3 - main_side, -diff)):
+                rows.append({"battle": bid, "condition": c, "side": side, "diff": d})
+        else:
+            rows.append({"battle": bid, "condition": c, "side": main_side, "diff": diff})
     return rows
 
 
 def fig_duel(out: Path) -> None:
+    """Side-matched duels: per alliance, the scripted general in the mirror control and the LLM general."""
     rows = duel_rows()
-    groups = [("DUEL-SS", "script vs script\n(control, AI side's view)"),
-              ("DUEL-A", "LLM vs script\n(LLM's view)")]
-    fig, ax = plt.subplots(figsize=(7.2, 2.4))
-    for i, (cond, label) in enumerate(groups):
-        ds = sorted(r["diff"] for r in rows if r["condition"] == cond)
+    groups = [("DUEL-SS", 2, "script, south (alliance 2)\nmirror control", MUTED),
+              ("DUEL-A", 2, "LLM, south (alliance 2)", BLUE),
+              ("DUEL-SS", 1, "script, north (alliance 1)\nmirror control", MUTED),
+              ("DUEL-B", 1, "LLM, north (alliance 1)", BLUE)]
+    fig, ax = plt.subplots(figsize=(7.2, 3.2))
+    n = len(groups)
+    for i, (cond, side, label, color) in enumerate(groups):
+        ds = sorted(r["diff"] for r in rows if r["condition"] == cond and r["side"] == side)
         if not ds:
             continue
-        y = len(groups) - 1 - i
+        y = n - 1 - i
         jitter = [((k % 3) - 1) * 0.09 for k in range(len(ds))]
-        ax.scatter(ds, [y + j for j in jitter], s=34, color=BLUE, edgecolor="white", linewidth=0.8, zorder=3)
+        ax.scatter(ds, [y + j for j in jitter], s=30, color=color, edgecolor="white", linewidth=0.8, zorder=3)
         med = st.median(ds)
         ax.plot([med, med], [y - 0.28, y + 0.28], color=INK, lw=2, zorder=4)
         wins = sum(d > 0 for d in ds)
-        ax.text(1.02, y, f"{wins} of {len(ds)} won", transform=ax.get_yaxis_transform(), va="center",
-                fontsize=8, color=INK)
+        ax.text(1.02, y, f"{wins} of {len(ds)} won, median {med:+.2f}", transform=ax.get_yaxis_transform(),
+                va="center", fontsize=7.5, color=INK)
+    ax.axhline(1.5, color=GRID, lw=1)
     ax.axvline(0, color=MUTED, lw=1)
-    ax.set_yticks(range(len(groups)))
-    ax.set_yticklabels([g[1] for g in reversed(groups)], fontsize=8)
+    ax.set_yticks(range(n))
+    ax.set_yticklabels([g[2] for g in reversed(groups)], fontsize=8)
     ax.set_xlabel("strength difference at the end (own minus opponent share of starting men still fighting)")
     ax.set_xlim(-1, 1)
-    ax.set_ylim(-0.6, len(groups) - 0.4)
+    ax.set_ylim(-0.6, n - 0.4)
     ax.grid(axis="x", color=GRID, lw=0.6)
     ax.set_axisbelow(True)
-    for s in ("top", "right"):
-        ax.spines[s].set_visible(False)
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
     fig.tight_layout()
     fig.savefig(out / "fig-duel.png", dpi=300, bbox_inches="tight")
     fig.savefig(out / "fig-duel.svg", bbox_inches="tight")
@@ -177,7 +188,7 @@ def main() -> None:
     fig_architecture(args.out)
     print("latency:", fig_latency(args.out))
     fig_duel(args.out)
-    print("duels:", [(r["battle"], r["condition"], round(r["diff"], 2)) for r in duel_rows()])
+    print("duels:", [(r["battle"], r["condition"], r["side"], round(r["diff"], 2)) for r in duel_rows()])
     print("figures in", args.out)
 
 

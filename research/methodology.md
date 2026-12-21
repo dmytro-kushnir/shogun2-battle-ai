@@ -130,7 +130,8 @@ lost, so there the strength difference is the primary outcome. Everything else i
   **Deviation (reported by the author, 2026-12-21):** every study battle (pilot, M1, L1m, duels and their
   controls) was played at a raised game speed. It is the same for all conditions, but it slows only the LLM
   general (its plan takes wall time; B0 acts within the game's tick and B1 re-plans every 10 s of battle time
-  without waiting), so the LLM results are conservative. **Speed: 4x** (the author's setting); the bridge log's
+  without waiting), so the LLM results are conservative. **Speed: the game's 4x setting** (the author's); measured by the
+  server from DUEL-B on, it reaches only 2.1-3.0x per battle (mean). The bridge log's
   wall-clock times agree (duels of 900-970 s of battle time started every 300-320 s of wall time, loading
   included). From commit after 6389d14 the server measures it per battle (`s2ai/speed.py`, `game_speed` in each
   summary, a log line whenever it changes); later runs keep 4x so that they match.
