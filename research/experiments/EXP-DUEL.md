@@ -156,3 +156,19 @@ general (no significant difference either way). The 11-of-12 result was mostly t
 paper: a duel must swap sides (balanced A/B), and the comparison is against a side-matched control, not 0.
 Causes of the side advantage are not known (terrain of the deployment zones, or the game's handling of the
 player's army vs the AI army); difficulty was Normal (no AI bonuses, checked by the author).
+
+## DUEL-Bm: memory from the north (pre-registered 2026-12-21, before the first run)
+
+Question: does the general, writing lessons after each battle (L1m, `s2ai/memory.py`), learn to use the
+northern side's high ground instead of crossing the river? Same settings as DUEL-B (Lowlands, Shimazu mirror,
+Normal, 4x setting), commit of this entry, memory `DUEL-north` starting empty (its first battle is a DUEL-B
+battle).
+
+    .venv\Scripts\python.exe -m s2ai.server --lan --ai-alliance 1 --commander general --no-delegation --enemy script --memory DUEL-north --condition DUEL-Bm
+
+- **Runs:** 8 in one series, no other battles with this memory in between.
+- **Primary:** strength difference vs DUEL-B (6 runs) and vs the script from the north (10 mirror views),
+  exact Mann-Whitney, two-sided; trend over battle number (Spearman, one-sided permutation, as in L1m-SEKIP).
+- **Process measure (does it hold the ground):** mean y of the LLM's living units at 300 s; the DUEL-B runs
+  and mirrors had the northern army at y < 0 (south of the river) by then. Held = mean y > 0.
+- **Also reported:** whether the lessons mention the river / high ground, and whether the plans follow them.
