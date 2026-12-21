@@ -127,6 +127,10 @@ lost, so there the strength difference is the primary outcome. Everything else i
   working tree differed), model, effort, planning settings, opponent and condition.
 - **Game:** same build, same mod pack, same graphics settings, speed 1x (no fast-forward: the model plans in real
   time, and faster game speed shortens its effective thinking time).
+  **Deviation (reported by the author, 2026-12-21):** every study battle (pilot, M1, L1m, duels and their
+  controls) was played at a raised game speed. It is the same for all conditions, but it slows only the LLM
+  general (its plan takes wall time; B0 acts within the game's tick and B1 re-plans every 10 s of battle time
+  without waiting), so the LLM results are conservative. The speed factor is to be recorded.
 - **Order:** conditions interleaved (e.g. B0, L1, L2, L3, L1, B0, ...), not blocked, so drift over days (game
   patches, service load, time of day) hits all conditions alike.
 - **Human:** starts the battle, never commands; any accidental input is noted in the run log and the run dropped.
