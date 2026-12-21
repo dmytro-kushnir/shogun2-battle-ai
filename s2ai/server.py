@@ -34,7 +34,7 @@ from .executor import Executor
 from .gamedata import Shogun2Assets, ability_icons, ability_timings, unit_abilities, unit_icons, unit_stats
 from .link import GameLink
 from .plan import validate
-from .summary import summarize
+from .summary import side_names, summarize
 from .speed import SpeedMeter
 from .viewer import Board, lan_addresses, serve
 
@@ -695,17 +695,18 @@ def main() -> None:
                                    for a in msg["armies"])
                 log.info("battle %s: %d units [%s]; commanding alliance %d", b.id, len(msg["units"]), armies, ai)
                 desc = general.describe() if general else f"{args.commander} commander"
-                board.update(battle=b.id, ai=ai, plan=None, plans=0, orders=[], general=desc, ab_used=[], map=None,
-                             timings=ability_timings())
                 # for the history view: which side we commanded, and with what
-                (link.runtime / f"meta-{b.id}.json").write_text(json.dumps({
+                run_meta = {
                     "ai": ai, "army": army, "side": side, "general": desc, "commander": args.commander,
                     "opponent": args.opponent, "no_delegation": args.no_delegation, "memory": args.memory,
                     "enemy": args.enemy if enemy is not None else None, "enemy_ai": enemy_ai if enemy else None,
                     "memory_battles": len(memory.load(args.memory, link.runtime)["battles"]) if args.memory else None,
                     "condition": args.condition, "commit": code_commit,
                     "settings": {k: getattr(args, k) for k in ("model", "effort", "conversation_plans",
-                                                                "min_plan_s", "far_plan_s", "sieges")}}))
+                                                                "min_plan_s", "far_plan_s", "sieges")}}
+                (link.runtime / f"meta-{b.id}.json").write_text(json.dumps(run_meta))
+                board.update(battle=b.id, ai=ai, plan=None, plans=0, orders=[], general=desc, ab_used=[], map=None,
+                             timings=ability_timings(), sides=side_names(run_meta))
                 board.note(f"battle {b.id} started, commanding alliance {ai}")
             elif kind == "event" and msg.get("name") != "BattleUnitAttacksEnemyUnit":  # too chatty to log
                 log.info("event %s%s", msg.get("name"), f" -> phase {msg['phase']}" if "phase" in msg else "")

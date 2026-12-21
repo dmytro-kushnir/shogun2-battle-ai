@@ -65,7 +65,7 @@
   <button id="bTrails" title="where each unit went in the last 30 s">Trails</button>
   <button id="bRelief" title="the battlefield's terrain under the units">Relief</button>
   <button id="bPics" title="unit pictures from the game on the map (off: symbols)">Pictures</button>
-  <span class="legend muted"><span><i class="sw" style="background:var(--ai)"></i>AI (Claude)</span><span><i class="sw" style="background:var(--pl)"></i>player</span><span><i class="sw" style="background:var(--plan)"></i>plan / controlled</span></span>
+  <span class="legend muted"><span><i class="sw" style="background:var(--ai)"></i><b id="lgOwn" style="font-weight:normal">commanded side</b></span><span><i class="sw" style="background:var(--pl)"></i><b id="lgOther" style="font-weight:normal">opponent</b></span><span><i class="sw" style="background:var(--plan)"></i>plan / controlled</span></span>
 </header>
 <div id="strip"><canvas id="sc"></canvas><div id="stripTip"></div></div>
 <main>
@@ -87,6 +87,12 @@
 const $ = id => document.getElementById(id);
 const c = $('c'), ctx = c.getContext('2d');
 let mode = 'live', live = null, rep = null, T = 0, playing = false, view = null, lastFrame = 0;
+// legend names from the run's meta (s2ai/summary.py side_names): red = the side the server commands
+function setLegend(sides) {
+  const own = sides && sides[0] === 'LLM general' ? 'LLM general (Claude)' : (sides && sides[0]) || 'commanded side';
+  const other = sides && sides[1] === 'LLM general' ? 'LLM general (Claude)' : (sides && sides[1]) || 'opponent';
+  $('lgOwn').textContent = own; $('lgOther').textContent = other;
+}
 
 // ------------------------------------------------------------ the game's pictures and names (optional)
 // The server answers /names and /icon/{unit,card,ability}/<key>.png when it knows the game; without them the map
@@ -113,7 +119,7 @@ function unitPic(type) {  // -> a loaded Image, or null (not loaded yet / the ga
 // ------------------------------------------------------------ data
 async function pollLive() {
   if (mode === 'live') {
-    try { live = await (await fetch('/data', {cache:'no-store'})).json(); buildLive(); } catch (e) {}
+    try { live = await (await fetch('/data', {cache:'no-store'})).json(); setLegend(live.sides); buildLive(); } catch (e) {}
   }
   setTimeout(pollLive, 500);
 }
@@ -137,6 +143,7 @@ function buildLive() {
 }
 async function openReplay(id) {
   rep = await (await fetch('/replay?id=' + encodeURIComponent(id), {cache:'no-store'})).json();
+  setLegend(rep.sides);
   mode = 'replay'; $('bLive').classList.remove('on'); $('timeline').style.display = 'flex';
   $('slider').max = rep.frames.length ? Math.floor(rep.frames[rep.frames.length - 1].t) : 0;
   $('plansHead').style.display = ''; $('reportBox').style.display = '';

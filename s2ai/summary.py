@@ -31,6 +31,19 @@ def _jsonl(path: Path) -> list[dict]:
     return out
 
 
+def side_names(meta: dict) -> tuple[str, str]:
+    """Names of the commanded side and its opponent, from a run's meta (map legend, figures)."""
+    own = {"general": "LLM general", "script": "scripted general", "none": "game's battle AI"}.get(
+        meta.get("commander", ""), "commanded side")
+    if meta.get("enemy"):
+        other = {"script": "scripted general", "general": "LLM general"}.get(meta["enemy"], "opponent")
+    elif meta.get("side") == "player" or meta.get("opponent") == "gameai":
+        other = "game's battle AI"
+    else:
+        other = "human player"
+    return own, other
+
+
 def summarize(bid: str, runtime: Path = RUNTIME, extra: dict | None = None) -> dict | None:
     msgs = _jsonl(runtime / f"battle-{bid}.jsonl")
     states = [m for m in msgs if m.get("type") == "state"]

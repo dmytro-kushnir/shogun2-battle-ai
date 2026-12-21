@@ -209,16 +209,8 @@ def draw_snapshot(bid: str, t: float, ax=None, title: bool = True):
 
 def side_names(bid: str) -> tuple[str, str]:
     """Legend names of the commanded side and its opponent, from the run's meta."""
-    m = meta(bid)
-    own = {"general": "LLM general", "script": "scripted general", "none": "game's battle AI"}.get(
-        m.get("commander", ""), "commanded side")
-    if m.get("enemy"):
-        other = {"script": "scripted general", "general": "LLM general"}[m["enemy"]]
-    elif m.get("side") == "player" or m.get("opponent") == "gameai":
-        other = "game's battle AI"
-    else:
-        other = "human player"
-    return own, other
+    from s2ai.summary import side_names as names
+    return names(meta(bid))
 
 
 def draw_timeline(bid: str):

@@ -147,7 +147,8 @@ def _build_replay(bid: str, path: Path, runtime: Path) -> bytes:
     orders = _read_jsonl(runtime / f"orders-{bid}.jsonl")
     ab_used = [{"t": o["t"], "unit": c["unit"], "ability": c["ability"]}
                for o in orders for c in o.get("orders", []) if c.get("cmd") == "ability"]
-    return json.dumps({"ab_used": ab_used, "timings": ability_timings(),"battle": bid, "ai": ai, "units": units, "frames": frames, "events": events,
+    from .summary import side_names
+    return json.dumps({"sides": side_names(meta), "ab_used": ab_used, "timings": ability_timings(),"battle": bid, "ai": ai, "units": units, "frames": frames, "events": events,
                        "plans": plans, "orders": orders, "general": meta.get("general"),
                        "marks": marks(frames, units, plans),
                        "buildings": buildings, "bstates": bstates, "terrain": terrain.cells(),
