@@ -205,3 +205,10 @@ started after the series and is not part of it.
 - **Caveat:** the scripted general is deterministic, so its timetable is learnable; this is learning against one
   fixed opponent on one map, not general skill. Contrast with L1m-SEKIP, where correct lessons were not acted on:
   here the lessons are a timetable plus an opening plan that the first plans follow.
+
+## Battle settings (from the author's custom-battle screen, 2026-12-21)
+
+Land battle, Lowlands, clan Shimazu both sides, funds Medium, spring, day, no rain, no fog, time limit
+unlimited, difficulty Normal, realism mode off. The author's army (alliance 1, north) is the **attacking**
+side, the CPU's (alliance 2, south) the **defending** side. The side effect may therefore also be a defender
+advantage of the game (deployment zone), not only the river and slope; not tested.
