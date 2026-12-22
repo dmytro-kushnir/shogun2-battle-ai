@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ROOT / "runtime"
-STUDY = ("B0-SEKIP", "B1-SEKIP", "L1-SEKIP", "L1m-SEKIP", "DUEL-A", "DUEL-B", "DUEL-Bm", "DUEL-SS")
+STUDY = ("B0-SEKIP", "B1-SEKIP", "L1-SEKIP", "L1m-SEKIP", "DUEL-A", "DUEL-B", "DUEL-Bm", "DUEL-SS", "DUEL-SSx")
 MEMORIES = ("memory-SEKIP.json", "memory-DUEL-north.json")
 # derived tables and the menu-framing samples (EXP-F001; plans only, no reports)
 EXTRA = ("analysis.csv", "order_check.csv", "framing.jsonl")

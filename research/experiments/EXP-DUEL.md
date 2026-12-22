@@ -212,3 +212,24 @@ Land battle, Lowlands, clan Shimazu both sides, funds Medium, spring, day, no ra
 unlimited, difficulty Normal, realism mode off. The author's army (alliance 1, north) is the **attacking**
 side, the CPU's (alliance 2, south) the **defending** side. The side effect may therefore also be a defender
 advantage of the game (deployment zone), not only the river and slope; not tested.
+
+## DUEL-SSx: attacker and defender swapped (pre-registered 2026-12-22, before the first run)
+
+Question: is the southern side's advantage on this map the terrain or the defender's role? In all duels so far
+the author's army (alliance 1) attacked and deployed north; the CPU's army (alliance 2) defended and deployed south,
+so the two explanations coincide. Here the roles are swapped on the custom-battle screen (the red arrows button):
+the author's army **defends**, the CPU's **attacks**. Everything else as in DUEL-SS (Lowlands, Shimazu mirror,
+Normal, 4x setting, the same 15 units), the script commanding both armies, commit of this entry.
+
+    .venv\Scripts\python.exe -m s2ai.server --lan --commander script --enemy script --condition DUEL-SSx
+
+- **Runs:** 6, free (no model). Battles that end early through a crash or a mis-click are excluded with the reason.
+- **First check (battle 1):** where each army deploys (mean y in deployment). If the zones follow the role (the
+  defender still deploys south), the two explanations cannot be separated on this map: the series stops after
+  battle 1 and that is the result.
+- **If the zones stay** (defender north): primary measure is the number of wins of the **southern** army, now the
+  attacker. Compared with the 10 DUEL-SS mirrors (south = defender won 7 of 10) by Fisher's exact test, two-sided;
+  strength differences by exact Mann-Whitney. Reading, decided now: south wins about as often as before → terrain;
+  north (now the defender) wins most → defender's role; in between → not resolved at this sample size.
+- **Also reported:** the northern army's mean y over 200-600 s (does it cross the river, as in DUEL-SS), measured
+  game speed.
