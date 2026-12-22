@@ -19,6 +19,7 @@ import logging
 from pathlib import Path
 
 from . import report
+from .general import DEFAULT_MODEL
 from .summary import RUNTIME, _jsonl, summarize
 
 log = logging.getLogger("s2ai.memory")
@@ -179,7 +180,7 @@ def debrief_text(bid: str, mem: dict, runtime: Path = RUNTIME) -> tuple[str, dic
     return "\n".join(out), sm
 
 
-def debrief(bid: str, name: str, model: str = "sonnet", effort: str = "low", runtime: Path = RUNTIME,
+def debrief(bid: str, name: str, model: str = DEFAULT_MODEL, effort: str = "low", runtime: Path = RUNTIME,
             general=None) -> dict:
     """Ask the model for new lessons after battle `bid`, save the memory file and return it."""
     mem = load(name, runtime)
@@ -207,7 +208,7 @@ def debrief(bid: str, name: str, model: str = "sonnet", effort: str = "low", run
     return mem
 
 
-def catch_up(name: str, model: str = "sonnet", effort: str = "low", runtime: Path = RUNTIME,
+def catch_up(name: str, model: str = DEFAULT_MODEL, effort: str = "low", runtime: Path = RUNTIME,
              skip: str | None = None) -> int:
     """Debrief every recorded battle fought with this memory that it does not hold yet, oldest first (the server
     may have been closed before its debrief: battle 20261130-174617). -> how many were debriefed."""
@@ -235,7 +236,7 @@ def main() -> None:
     ap.add_argument("what", choices=["debrief", "show", "text"])
     ap.add_argument("battle", nargs="?")
     ap.add_argument("--memory", required=True)
-    ap.add_argument("--model", default="sonnet")
+    ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--effort", default="low")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", datefmt="%H:%M:%S")

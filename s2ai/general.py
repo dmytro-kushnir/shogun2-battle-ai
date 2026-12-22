@@ -29,6 +29,10 @@ CONVERSATION_PLANS = 6
 TIMEOUT_S = 90
 LIMIT_FALLBACK_S = 30 * 60  # when a usage-limit message has no reset time we can read
 
+# The exact model of the study (the alias "sonnet" moved to a newer model on 2026-12-22). Pinned so that
+# later runs stay comparable; pass --model to use another.
+DEFAULT_MODEL = "claude-sonnet-5-5"
+
 
 class UsageLimit(RuntimeError):
     """The subscription's usage limit is reached: no plans until `resume_at` (Unix time)."""
@@ -261,7 +265,7 @@ def system_prompt(instructions: str | None = None, appendix: list[str] | None = 
 
 
 class ClaudeCodeGeneral:
-    def __init__(self, model: str = "sonnet", effort: str = "low", binary: str | None = None,
+    def __init__(self, model: str = DEFAULT_MODEL, effort: str = "low", binary: str | None = None,
                  conversation_plans: int = CONVERSATION_PLANS, instructions: str | None = None,
                  schema: dict | None = None, variant: str = "", appendix: list[str] | None = None):
         """instructions / schema replace INSTRUCTIONS / PLAN_SCHEMA (prompt-wording experiments, EXP-F001); variant

@@ -19,6 +19,7 @@ from s2ai import report  # noqa: E402
 from s2ai.executor import Executor  # noqa: E402
 from s2ai.gamedata import ability_timings, unit_abilities, unit_stats  # noqa: E402
 from s2ai.general import ClaudeCodeGeneral  # noqa: E402
+from s2ai.general import DEFAULT_MODEL  # noqa: E402
 from s2ai.link import GameLink  # noqa: E402
 from s2ai.plan import validate  # noqa: E402
 from s2ai.server import guess_ai_alliance  # noqa: E402
@@ -69,7 +70,7 @@ def main() -> None:
     ap.add_argument("stream")
     ap.add_argument("--at", type=float, default=60.0, help="battle time (s) of the state to plan on")
     ap.add_argument("--ai", type=int)
-    ap.add_argument("--model", default="sonnet")
+    ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--effort", default="low")
     ap.add_argument("--prompt-variant", help="a wording from research/framing.py VARIANTS (EXP-F001)")
     ap.add_argument("--report-only", action="store_true", help="print the report, do not ask the model")

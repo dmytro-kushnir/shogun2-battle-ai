@@ -30,6 +30,7 @@ import webbrowser
 from pathlib import Path
 
 from . import battlemap, memory, report
+from .general import DEFAULT_MODEL
 from .executor import Executor
 from .gamedata import Shogun2Assets, ability_icons, ability_timings, unit_abilities, unit_icons, unit_stats
 from .link import GameLink
@@ -499,7 +500,7 @@ def main() -> None:
                          "do not command)")
     ap.add_argument("--condition", default="",
                     help="a label for this run's experimental condition, saved with every battle (research runs)")
-    ap.add_argument("--model", default="sonnet")
+    ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--effort", default="low", choices=["low", "medium", "high"])
     ap.add_argument("--conversation-plans", type=int, default=6,
                     help="plans per conversation before a fresh one (each plan re-reads the whole conversation)")

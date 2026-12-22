@@ -49,6 +49,7 @@ sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "tools"))
 
 from s2ai.general import INSTRUCTIONS  # noqa: E402
+from s2ai.general import DEFAULT_MODEL  # noqa: E402
 from s2ai.plan import PLAN_SCHEMA, TASKS  # noqa: E402
 
 RUNTIME = Path(os.environ.get("S2AI_RUNTIME", REPO / "runtime"))  # S2AI_RUNTIME=research/study-v1: released data
@@ -348,7 +349,7 @@ def main() -> None:
     rn.add_argument("--points", nargs="+", default=[p[0] for p in POINTS])
     rn.add_argument("--variants", nargs="+", default=VARIANTS)
     rn.add_argument("--n", type=int, default=20)
-    rn.add_argument("--model", default="sonnet")
+    rn.add_argument("--model", default=DEFAULT_MODEL)
     rn.add_argument("--effort", default="low")
     sub.add_parser("tally")
     args = ap.parse_args()
