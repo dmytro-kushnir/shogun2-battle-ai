@@ -13,3 +13,15 @@ native/*.lib
 
 # paper figures are rendered from local recordings
 research/figures/
+
+# never commit secrets, local tool settings or paper drafts
+.env
+*.env
+.claude/
+*.docx
+*.pdf
+# screenshots and recordings show game-derived terrain and art
+*.png
+*.jpg
+*.jpeg
+*.jsonl

@@ -18,7 +18,7 @@ Each step changes one axis (opponent, scenario, condition) before the next.
 ## Before any research battle
 
 ```powershell
-cd D:\Develop\shogun2-battle-ai
+cd <repository folder>
 git status                     # clean working tree: meta records "-dirty" otherwise
 .\.venv\Scripts\python tools\test_logic.py
 .\.venv\Scripts\python tools\test_bridge.py
