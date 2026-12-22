@@ -1,0 +1,33 @@
+battle,phase,kind,saved,condition,commander,opponent,commit,outcome,result,duration_s,plans,api_equiv_usd,loss_ratio,plans_delegating,danger_reports,ai_men_start,ai_fighting_share,player_men_start,player_fighting_share,plan_s_median,tasks_line,tasks_square,tasks_attack,tasks_withdraw,tasks_siege,tasks_game AI
+20261130-124610,next,field,True,B0-SEKIP,none,human,40a6543,lost,lost,722,0,0,1.1,0,0,2880,0.0,4200,0.494,,0,0,0,0,0,0
+20261130-125515,next,field,True,L1-SEKIP,general,human,40a6543,lost,lost,798,33,3.994,0.86,0,3,2880,0.0,4200,0.253,5.5,76,0,71,2,0,0
+20261130-130316,next,field,True,B0-SEKIP,none,human,40a6543,lost,lost,384,0,0,0.48,0,0,2880,0.0,4200,0.721,,0,0,0,0,0,0
+20261130-130857,next,field,True,L1-SEKIP,general,human,40a6543,lost,lost,668,28,3.176,0.97,0,3,2880,0.0,4200,0.309,5.2,42,0,54,0,0,0
+20261130-132306,next,field,True,B0-SEKIP,none,human,40a6543,lost,lost,390,0,0,0.46,0,0,2880,0.0,4200,0.828,,0,0,0,0,0,0
+20261130-132922,next,field,True,L1-SEKIP,general,human,40a6543,lost,lost,636,26,3.261,1.29,0,1,2880,0.0,4200,0.266,6.1,69,0,66,0,0,0
+20261130-153149,next,field,True,B0-SEKIP,none,human,df03622,lost,lost,546,0,0,0.55,0,0,2880,0.0,4200,0.675,,0,0,0,0,0,0
+20261130-153926,next,field,True,L1-SEKIP,general,human,df03622,unfinished,left unfinished,980,44,5.076,1.27,0,10,3080,0.0,4200,0.067,4.65,62,0,81,0,0,0
+20261130-160731,next,field,True,B1-SEKIP,script,human,0268e5a,lost,lost,833,82,0.0,1.3,0,0,2880,0.0,4200,0.272,,174,0,588,0,0,0
+20261130-163645,next,field,True,B1-SEKIP,script,human,05826a0,lost,lost,601,60,0.0,0.83,0,0,2880,0.0,4200,0.532,,133,0,522,0,0,0
+20261130-164344,next,field,True,B0-SEKIP,none,human,05826a0,lost,lost,578,0,0,0.52,0,0,2880,0.0,4200,0.738,,0,0,0,0,0,0
+20261130-165125,next,field,True,L1-SEKIP,general,human,05826a0,lost,lost,670,29,3.935,1.16,0,3,2880,0.0,4200,0.268,6.5,77,0,122,0,0,0
+20261130-170343,next,field,True,B1-SEKIP,script,human,aa1e92f,lost,lost,500,43,0.0,0.75,0,0,2880,0.0,4200,0.668,,98,0,441,0,0,0
+20261130-170954,next,field,True,L1-SEKIP,general,human,aa1e92f,lost,lost,794,37,4.54,1.35,0,3,2880,0.0,4200,0.121,5.5,75,0,103,0,0,0
+20261130-172054,next,field,True,B1-SEKIP,script,human,c3ccdce,lost,lost,952,93,0.0,1.26,0,0,2880,0.0,4200,0.165,,213,0,625,0,0,0
+20261130-172829,next,field,True,B0-SEKIP,none,human,939e553,lost,lost,400,0,0,0.5,0,0,2880,0.0,4200,0.734,,0,0,0,0,0,0
+20261130-173356,next,field,True,L1-SEKIP,general,human,939e553,won,won,713,31,3.963,1.28,0,0,2880,0.237,4200,0.0,5.4,81,0,113,0,0,0
+20261130-174617,next,field,True,L1m-SEKIP,general,human,ace9713,lost,lost,795,32,4.07,1.19,0,1,2880,0.0,4200,0.234,6.1,102,0,89,0,0,0
+20261130-180017,next,field,True,L1m-SEKIP,general,human,4ae7267,lost,lost,776,36,4.617,1.09,0,4,2880,0.0,4200,0.27,5.4,74,0,102,2,0,0
+20261130-181702,next,field,True,L1m-SEKIP,general,human,4b75b1e,lost,lost,1000,46,5.312,1.2,0,16,2880,0.0,4200,0.106,4.35,86,0,88,0,0,0
+20261130-182955,next,field,True,L1m-SEKIP,general,human,348fa21,unfinished,left unfinished,934,50,5.872,1.19,0,5,2880,0.018,4200,0.0,4.85,87,0,120,0,0,0
+20261130-184507,next,field,True,L1m-SEKIP,general,human,7b3415a,lost,lost,920,42,5.395,1.05,0,2,2880,0.0,4200,0.24,5.5,81,0,122,0,0,0
+20261130-203558,next,field,True,L1m-SEKIP,general,human,87545df,lost,lost,624,26,3.489,0.77,0,2,2880,0.0,4200,0.457,5.85,55,0,96,0,0,0
+20261130-205108,next,field,True,L1m-SEKIP,general,human,791657d,lost,lost,638,29,3.77,0.84,0,1,2880,0.0,4200,0.374,5.5,73,0,81,0,0,0
+20261130-205959,next,field,True,L1m-SEKIP,general,human,6ebccb0,won,won,760,30,3.975,1.35,0,0,2880,0.213,4200,0.0,5.5,71,0,84,0,0,0
+20261130-211310,next,field,True,B1-SEKIP,script,human,ca98691,lost,lost,671,64,0.0,1.49,0,0,2880,0.0,4200,0.313,,144,0,628,0,0,0
+20261130-212353,next,field,True,B0-SEKIP,none,human,ca98691,lost,lost,434,0,0,0.65,0,0,2880,0.0,4200,0.68,,0,0,0,0,0,0
+20261130-214221,next,field,True,L1-SEKIP,general,human,ca98691,lost,lost,624,26,3.391,0.89,0,0,2880,0.0,4200,0.369,5.3,57,0,76,0,0,0
+20261130-214815,next,field,True,B1-SEKIP,script,human,ca98691,lost,lost,663,65,0.0,1.14,0,0,2880,0.0,4200,0.33,,148,0,681,0,0,0
+20261130-215357,next,field,True,B0-SEKIP,none,human,ca98691,lost,lost,336,0,0,0.43,0,0,2880,0.0,4200,0.857,,0,0,0,0,0,0
+20261130-215903,next,field,True,B1-SEKIP,script,human,ca98691,lost,lost,682,68,0.0,1.16,0,0,2880,0.0,4200,0.363,,152,0,741,0,0,0
+20261130-220413,next,field,True,B1-SEKIP,script,human,ca98691,lost,lost,1040,101,0.0,1.22,0,0,2880,0.0,4200,0.158,,223,0,707,0,0,0

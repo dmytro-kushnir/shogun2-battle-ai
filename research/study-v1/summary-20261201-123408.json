@@ -1,0 +1,41 @@
+{
+ "battle": "20261201-123408",
+ "general": "script commander",
+ "ai_alliance": 2,
+ "commander": "script",
+ "opponent": "duel-script",
+ "condition": "DUEL-SS",
+ "commit": "5792e24",
+ "duration_s": 775,
+ "ended": false,
+ "result": "lost",
+ "ai": {
+  "units": 15,
+  "men_start": 2120,
+  "men_alive": 350,
+  "men_fighting": 0,
+  "casualties": 1770,
+  "units_lost": 15,
+  "fighting_share": 0.0
+ },
+ "player": {
+  "units": 15,
+  "men_start": 2120,
+  "men_alive": 831,
+  "men_fighting": 796,
+  "casualties": 1289,
+  "units_lost": 7,
+  "fighting_share": 0.375
+ },
+ "loss_ratio": 0.73,
+ "plans": 75,
+ "plan_failures": 0,
+ "usage_limit_hits": 0,
+ "plan_seconds_avg": 0.0,
+ "tokens_in": 0,
+ "tokens_out": 0,
+ "api_equiv_usd": 0.0,
+ "plan_problems": 0,
+ "abilities_used": 7,
+ "cavalry_pullbacks": 15
+}

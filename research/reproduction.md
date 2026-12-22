@@ -6,8 +6,8 @@
 - A Claude subscription and the native Claude Code CLI, logged in (the general runs through `claude -p`).
 - Python 3.12+, Zig (to build the native module). See the main [README](../README.md#install).
 
-Without the game, the **analysis** can still be reproduced from released summaries and recordings
-(`research/data/`, once frozen); the battles themselves cannot.
+Without the game, the **analysis** can still be reproduced from the released summaries and plans
+([`research/study-v1/`](study-v1/README.md)); the battles themselves cannot.
 
 ## Environment record (fill in for the study)
 
@@ -16,7 +16,7 @@ Without the game, the **analysis** can still be reproduced from released summari
 | Windows build | |
 | Game build (Steam) / launcher (CE or Remastered CE) | |
 | GPU, driver | |
-| Game settings: unit size, graphics preset, battle speed | 1x |
+| Game settings: unit size, graphics preset, battle speed | 4x setting (measured 2-3x) |
 | Claude Code version (`claude --version`) | |
 | Model ids as reported in plans | |
 | Repository commit / tag | `study-v1` |

@@ -1,0 +1,1 @@
+{"ai": 1, "army": 1, "side": "player", "general": "none commander", "commander": "none", "opponent": "human", "no_delegation": false, "condition": "B0-SEKIP", "commit": "df03622", "settings": {"model": "sonnet", "effort": "low", "conversation_plans": 6, "min_plan_s": 0.0, "far_plan_s": 15.0, "sieges": "claude"}}

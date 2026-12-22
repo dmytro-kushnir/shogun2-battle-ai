@@ -1,0 +1,77 @@
+battle,condition,commander,enemy,ai_alliance,memory,commit,exclude,note,has_summary
+20261130-123806,B0-SEKIP,none,,1,,7d9c604,True,ai_group attack re-sent ~every tick (fixed after this run); repeat B0-SEKIP,True
+20261130-124610,B0-SEKIP,none,,1,,40a6543,,,True
+20261130-125515,L1-SEKIP,general,,1,,40a6543,,,True
+20261130-130316,B0-SEKIP,none,,1,,40a6543,,,True
+20261130-130857,L1-SEKIP,general,,1,,40a6543,,,True
+20261130-132306,B0-SEKIP,none,,1,,40a6543,,,True
+20261130-132922,L1-SEKIP,general,,1,,40a6543,,,True
+20261130-153149,B0-SEKIP,none,,1,,df03622,,,True
+20261130-153926,L1-SEKIP,general,,1,,df03622,,,True
+20261130-160731,B1-SEKIP,script,,1,,0268e5a,,,True
+20261130-163645,B1-SEKIP,script,,1,,05826a0,,,True
+20261130-164344,B0-SEKIP,none,,1,,05826a0,,,True
+20261130-165125,L1-SEKIP,general,,1,,05826a0,,,True
+20261130-170343,B1-SEKIP,script,,1,,aa1e92f,,,True
+20261130-170954,L1-SEKIP,general,,1,,aa1e92f,,,True
+20261130-172054,B1-SEKIP,script,,1,,c3ccdce,,,True
+20261130-172829,B0-SEKIP,none,,1,,939e553,,,True
+20261130-173356,L1-SEKIP,general,,1,,939e553,,,True
+20261130-174617,L1m-SEKIP,general,,1,SEKIP,ace9713,,,True
+20261130-180017,L1m-SEKIP,general,,1,SEKIP,4ae7267,,,True
+20261130-181702,L1m-SEKIP,general,,1,SEKIP,4b75b1e,,,True
+20261130-182955,L1m-SEKIP,general,,1,SEKIP,348fa21,,,True
+20261130-184507,L1m-SEKIP,general,,1,SEKIP,7b3415a,,,True
+20261130-203558,L1m-SEKIP,general,,1,SEKIP,87545df,,,True
+20261130-205108,L1m-SEKIP,general,,1,SEKIP,791657d,,,True
+20261130-205959,L1m-SEKIP,general,,1,SEKIP,6ebccb0,,,True
+20261130-211310,B1-SEKIP,script,,1,,ca98691,,"condition was a table border character pasted into the command; commander script, a full battle: relabelled B1-SEKIP",True
+20261130-211933,B0-SEKIP,none,,1,,ca98691,True,condition was a table border character pasted into the command; stopped at 102 s and re-run as 20261130-212353,True
+20261130-212353,B0-SEKIP,none,,1,,ca98691,,,True
+20261130-214221,L1-SEKIP,general,,1,,ca98691,,,True
+20261130-214815,B1-SEKIP,script,,1,,ca98691,,,True
+20261130-215357,B0-SEKIP,none,,1,,ca98691,,,True
+20261130-215903,B1-SEKIP,script,,1,,ca98691,,,True
+20261130-220413,B1-SEKIP,script,,1,,ca98691,,,True
+20261201-115127,DUEL-SS,script,script,2,,9c3638d,,,True
+20261201-115617,DUEL-SS,script,script,2,,9c3638d,True,DUEL-SS: the armies were not the same (AI side larger),True
+20261201-120310,DUEL-SS,script,script,2,,9c3638d,True,DUEL-SS: the armies were not the same (AI side larger),True
+20261201-120719,DUEL-SS,script,script,2,,9c3638d,True,DUEL-SS: the armies were not the same (AI side larger),True
+20261201-122106,DUEL-SS,script,script,2,,1de1649,,,True
+20261201-122539,DUEL-SS,script,script,2,,1de1649,,,True
+20261201-123408,DUEL-SS,script,script,2,,5792e24,,,True
+20261201-140215,DUEL-A,general,script,2,,e003d99,,,True
+20261201-140739,DUEL-A,general,script,2,,e003d99,,,True
+20261201-141229,DUEL-A,general,script,2,,e003d99,,,True
+20261201-141739,DUEL-A,general,script,2,,e003d99,,,True
+20261201-142243,DUEL-A,general,script,2,,e003d99,,,True
+20261201-142550,DUEL-A,general,script,2,,e003d99,,,True
+20261201-143536,DUEL-A,general,script,2,,5f6ae29,,"launched as DUEL-B (--side player), but the armies had equal handicaps, so the server fell back to alliance 2 as in DUEL-A",True
+20261201-144754,DUEL-A,general,script,2,,5f6ae29,,"launched as DUEL-B (--side player), but the armies had equal handicaps, so the server fell back to alliance 2 as in DUEL-A",True
+20261201-150025,DUEL-A,general,script,2,,5f6ae29,,"launched as DUEL-B (--side player), but the armies had equal handicaps, so the server fell back to alliance 2 as in DUEL-A",True
+20261201-151202,DUEL-A,general,script,2,,5f6ae29,,"launched as DUEL-B (--side player), but the armies had equal handicaps, so the server fell back to alliance 2 as in DUEL-A",True
+20261201-153316,DUEL-A,general,script,2,,5f6ae29,,"launched as DUEL-B (--side player), but the armies had equal handicaps, so the server fell back to alliance 2 as in DUEL-A",True
+20261201-155145,DUEL-A,general,script,2,,5f6ae29,,"launched as DUEL-B (--side player), but the armies had equal handicaps, so the server fell back to alliance 2 as in DUEL-A",True
+20261221-085810,DUEL-B,general,script,1,,0fb4deb,,,True
+20261221-090201,DUEL-B,general,script,1,,0fb4deb,,,True
+20261221-090727,DUEL-B,general,script,1,,0fb4deb,,,True
+20261221-091220,DUEL-B,general,script,1,,0fb4deb,,,True
+20261221-091551,DUEL-B,general,script,1,,0fb4deb,,,True
+20261221-092346,DUEL-B,general,script,1,,0fb4deb,,,True
+20261221-095709,DUEL-SS,script,script,2,,b0ab5f5,,,True
+20261221-100753,DUEL-SS,script,script,2,,b0ab5f5,,,True
+20261221-102950,DUEL-SS,script,script,2,,b0ab5f5,,,True
+20261221-104918,DUEL-SS,script,script,2,,b0ab5f5,,,True
+20261221-105627,DUEL-SS,script,script,2,,b0ab5f5,,,True
+20261221-110620,DUEL-SS,script,script,2,,b0ab5f5,,,True
+20261221-141156,DUEL-Bm,general,script,1,DUEL-north,88fdf00,,,True
+20261221-142530,DUEL-Bm,general,script,1,DUEL-north,88fdf00,"restarted by the author after 8 s, no plans",,True
+20261221-142615,DUEL-Bm,general,script,1,DUEL-north,88fdf00,,,True
+20261221-143333,DUEL-Bm,general,script,1,DUEL-north,88fdf00,,,True
+20261221-144052,DUEL-Bm,general,script,1,DUEL-north,88fdf00,,,True
+20261221-145517,DUEL-Bm,general,script,1,DUEL-north,88fdf00,,,True
+20261221-150217,DUEL-Bm,general,script,1,DUEL-north,88fdf00,,,True
+20261221-151132,DUEL-Bm,general,script,1,DUEL-north,88fdf00,,,True
+20261221-152446,DUEL-Bm,general,script,1,DUEL-north,88fdf00,,,True
+20261221-173242,DUEL-Bm,general,script,1,DUEL-north,88fdf00,,"ninth run after the pre-registered series of 8; not part of DUEL-Bm analysis (won, +0.37)",True
+20261221-174110,DUEL-Bm,general,script,1,DUEL-north,88fdf00,"tenth run after the series, left by the author at 510 s (no end)",,True

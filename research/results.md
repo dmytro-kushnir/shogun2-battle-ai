@@ -19,6 +19,7 @@ committed only when frozen for the manuscript.
 
 ## Frozen result sets
 
-None yet. When the main runs finish: copy the summaries and meta files of the study battles into
-`research/data/study-v1/` (summaries are numbers only: no game content), commit with the `study-v1` tag, and
-render all tables and figures from that folder only.
+`research/study-v1/`: the study battles' meta, summaries, speed records, plans (reports without the game's unit
+statistics), the general's lessons and the derived tables, written by `tools/export_study.py`. The paper's
+figures render from it with `S2AI_RUNTIME=research/study-v1` (see its [README](study-v1/README.md)). Tag the
+commit that contains it `study-v1`.

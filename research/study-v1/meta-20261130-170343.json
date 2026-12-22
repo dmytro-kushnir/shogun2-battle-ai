@@ -1,0 +1,1 @@
+{"ai": 1, "army": 1, "side": "player", "general": "script commander", "commander": "script", "opponent": "human", "no_delegation": false, "condition": "B1-SEKIP", "commit": "aa1e92f", "settings": {"model": "sonnet", "effort": "low", "conversation_plans": 6, "min_plan_s": 0.0, "far_plan_s": 15.0, "sieges": "claude"}}

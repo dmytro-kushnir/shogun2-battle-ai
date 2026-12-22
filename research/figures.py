@@ -10,6 +10,7 @@ plans. Nothing is read from the game's files. Needs matplotlib (research/require
 """
 from __future__ import annotations
 
+import os
 import argparse
 import json
 import math
@@ -29,7 +30,7 @@ from matplotlib.patches import Polygon  # noqa: E402
 from s2ai import report  # noqa: E402
 from s2ai.link import GameLink  # noqa: E402
 
-RUNTIME = ROOT / "runtime"
+RUNTIME = Path(os.environ.get("S2AI_RUNTIME", ROOT / "runtime"))  # S2AI_RUNTIME=research/study-v1: released data
 OUT = Path(__file__).resolve().parent / "figures"
 
 AI, PLAYER = "#c0392b", "#2e5fa8"          # the commanded side, the opponent

@@ -1,0 +1,40 @@
+{
+ "battle": "20261130-125515",
+ "general": "claude-code sonnet effort=low prompt=nodeleg",
+ "ai_alliance": 1,
+ "commander": "general",
+ "opponent": "human",
+ "condition": "L1-SEKIP",
+ "commit": "40a6543",
+ "duration_s": 798,
+ "ended": false,
+ "result": "lost",
+ "ai": {
+  "units": 20,
+  "men_start": 2880,
+  "men_alive": 77,
+  "men_fighting": 0,
+  "casualties": 2803,
+  "units_lost": 20,
+  "fighting_share": 0.0
+ },
+ "player": {
+  "units": 27,
+  "men_start": 4200,
+  "men_alive": 1797,
+  "men_fighting": 1063,
+  "casualties": 2403,
+  "units_lost": 19,
+  "fighting_share": 0.253
+ },
+ "loss_ratio": 0.86,
+ "plans": 33,
+ "plan_failures": 0,
+ "usage_limit_hits": 0,
+ "plan_seconds_avg": 5.2,
+ "tokens_in": 940629,
+ "tokens_out": 25499,
+ "api_equiv_usd": 3.994,
+ "plan_problems": 3,
+ "abilities_used": 1
+}

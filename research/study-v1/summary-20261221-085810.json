@@ -1,0 +1,52 @@
+{
+ "battle": "20261221-085810",
+ "general": "claude-code sonnet effort=low prompt=nodeleg",
+ "ai_alliance": 1,
+ "commander": "general",
+ "opponent": "duel-script",
+ "condition": "DUEL-B",
+ "commit": "0fb4deb",
+ "duration_s": 554,
+ "ended": false,
+ "result": "won",
+ "ai": {
+  "units": 15,
+  "men_start": 2120,
+  "men_alive": 953,
+  "men_fighting": 720,
+  "casualties": 1167,
+  "units_lost": 8,
+  "fighting_share": 0.34
+ },
+ "player": {
+  "units": 15,
+  "men_start": 2120,
+  "men_alive": 694,
+  "men_fighting": 0,
+  "casualties": 1426,
+  "units_lost": 15,
+  "fighting_share": 0.0
+ },
+ "loss_ratio": 1.22,
+ "plans": 22,
+ "plan_failures": 0,
+ "usage_limit_hits": 0,
+ "plan_seconds_avg": 5.1,
+ "tokens_in": 509738,
+ "tokens_out": 16985,
+ "api_equiv_usd": 2.203,
+ "plan_problems": 0,
+ "abilities_used": 4,
+ "game_speed": {
+  "mean": 3.01,
+  "median": 3.06,
+  "max": 3.2,
+  "paused_s": 0,
+  "wall_s": 184,
+  "battle_s": 553,
+  "share_raised": 0.97
+ },
+ "cavalry_pullbacks": 8,
+ "siege": "",
+ "siege_by": null
+}

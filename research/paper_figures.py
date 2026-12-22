@@ -10,6 +10,7 @@ Reads runtime/meta-*.json, summary-*.json and plans-*.jsonl; nothing from the ga
 """
 from __future__ import annotations
 
+import os
 import argparse
 import json
 import statistics as st
@@ -22,7 +23,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-RUNTIME = ROOT / "runtime"
+RUNTIME = Path(os.environ.get("S2AI_RUNTIME", ROOT / "runtime"))  # S2AI_RUNTIME=research/study-v1: released data
 INK, MUTED, GRID = "#1f2328", "#6b6f76", "#d9dce1"
 BLUE, BLUE_LIGHT, RED = "#2e6fd1", "#cfe0f7", "#c0392b"
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "axes.edgecolor": MUTED,

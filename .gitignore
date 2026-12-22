@@ -25,3 +25,5 @@ research/figures/
 *.jpg
 *.jpeg
 *.jsonl
+# the released study data (tools/export_study.py) is plain text and stays tracked
+!research/study-v1/*.jsonl

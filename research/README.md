@@ -21,7 +21,7 @@ here once frozen.
 | [reproduction.md](reproduction.md) | Environment, installation, running one condition, what to record |
 | [runlog.md](runlog.md) | One line per research battle, filled in during runs |
 | [related_work.md](related_work.md) | Candidate references to read and verify before citing |
-| [manuscript_outline.md](manuscript_outline.md) | Paper skeleton, mapped to experiments, tables and figures |
+| [study-v1/](study-v1/README.md) | The released study data (summaries, plans, lessons) and how to reproduce the figures |
 | [figures.py](figures.py) | Paper figures from recordings (battle snapshots with plans, strength over time) |
 
 ## Status (2026-11-23)

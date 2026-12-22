@@ -29,6 +29,7 @@ exact test, Holm-corrected within a point).
 """
 from __future__ import annotations
 
+import os
 import argparse
 import ast
 import copy
@@ -50,7 +51,7 @@ sys.path.insert(0, str(REPO / "tools"))
 from s2ai.general import INSTRUCTIONS  # noqa: E402
 from s2ai.plan import PLAN_SCHEMA, TASKS  # noqa: E402
 
-RUNTIME = REPO / "runtime"
+RUNTIME = Path(os.environ.get("S2AI_RUNTIME", REPO / "runtime"))  # S2AI_RUNTIME=research/study-v1: released data
 SAMPLES = RUNTIME / "framing.jsonl"
 OUT = HERE / "figures"
 SEED = 7

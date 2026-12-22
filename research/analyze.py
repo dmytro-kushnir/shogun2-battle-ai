@@ -22,6 +22,7 @@ bootstrap 95% interval (2000 resamples, fixed seed); groups compared with the fi
 """
 from __future__ import annotations
 
+import os
 import argparse
 import csv
 import json
@@ -43,7 +44,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 from s2ai import report  # noqa: E402
 from s2ai.summary import _jsonl, all_summaries  # noqa: E402
 
-RUNTIME = ROOT / "runtime"
+RUNTIME = Path(os.environ.get("S2AI_RUNTIME", ROOT / "runtime"))  # S2AI_RUNTIME=research/study-v1: released data
 OUT = Path(__file__).resolve().parent / "figures"
 CODES = Path(__file__).resolve().parent / "failure_codes.csv"
 

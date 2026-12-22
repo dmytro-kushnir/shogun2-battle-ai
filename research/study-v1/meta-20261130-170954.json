@@ -1,0 +1,1 @@
+{"ai": 1, "army": 1, "side": "player", "general": "claude-code sonnet effort=low prompt=nodeleg", "commander": "general", "opponent": "human", "no_delegation": true, "condition": "L1-SEKIP", "commit": "aa1e92f", "settings": {"model": "sonnet", "effort": "low", "conversation_plans": 6, "min_plan_s": 0.0, "far_plan_s": 15.0, "sieges": "claude"}}

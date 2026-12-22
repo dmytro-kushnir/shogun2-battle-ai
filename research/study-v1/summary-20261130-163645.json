@@ -1,0 +1,40 @@
+{
+ "battle": "20261130-163645",
+ "general": "script commander",
+ "ai_alliance": 1,
+ "commander": "script",
+ "opponent": "human",
+ "condition": "B1-SEKIP",
+ "commit": "05826a0",
+ "duration_s": 601,
+ "ended": false,
+ "result": "lost",
+ "ai": {
+  "units": 20,
+  "men_start": 2880,
+  "men_alive": 668,
+  "men_fighting": 0,
+  "casualties": 2212,
+  "units_lost": 20,
+  "fighting_share": 0.0
+ },
+ "player": {
+  "units": 27,
+  "men_start": 4200,
+  "men_alive": 2365,
+  "men_fighting": 2233,
+  "casualties": 1835,
+  "units_lost": 9,
+  "fighting_share": 0.532
+ },
+ "loss_ratio": 0.83,
+ "plans": 60,
+ "plan_failures": 0,
+ "usage_limit_hits": 0,
+ "plan_seconds_avg": 0.0,
+ "tokens_in": 0,
+ "tokens_out": 0,
+ "api_equiv_usd": 0.0,
+ "plan_problems": 0,
+ "abilities_used": 1
+}

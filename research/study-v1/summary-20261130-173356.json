@@ -1,0 +1,43 @@
+{
+ "battle": "20261130-173356",
+ "general": "claude-code sonnet effort=low prompt=nodeleg",
+ "ai_alliance": 1,
+ "commander": "general",
+ "opponent": "human",
+ "condition": "L1-SEKIP",
+ "commit": "939e553",
+ "duration_s": 713,
+ "ended": false,
+ "result": "won",
+ "ai": {
+  "units": 20,
+  "men_start": 2880,
+  "men_alive": 864,
+  "men_fighting": 684,
+  "casualties": 2016,
+  "units_lost": 12,
+  "fighting_share": 0.237
+ },
+ "player": {
+  "units": 27,
+  "men_start": 4200,
+  "men_alive": 1610,
+  "men_fighting": 0,
+  "casualties": 2590,
+  "units_lost": 27,
+  "fighting_share": 0.0
+ },
+ "loss_ratio": 1.28,
+ "plans": 31,
+ "plan_failures": 0,
+ "usage_limit_hits": 0,
+ "plan_seconds_avg": 5.7,
+ "tokens_in": 934277,
+ "tokens_out": 29229,
+ "api_equiv_usd": 3.963,
+ "plan_problems": 0,
+ "abilities_used": 1,
+ "cavalry_pullbacks": 33,
+ "siege": "",
+ "siege_by": null
+}

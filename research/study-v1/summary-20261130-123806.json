@@ -1,0 +1,40 @@
+{
+ "battle": "20261130-123806",
+ "general": "none commander",
+ "ai_alliance": 1,
+ "commander": "none",
+ "opponent": "human",
+ "condition": "B0-SEKIP",
+ "commit": "7d9c604",
+ "duration_s": 560,
+ "ended": false,
+ "result": "lost",
+ "ai": {
+  "units": 20,
+  "men_start": 2880,
+  "men_alive": 744,
+  "men_fighting": 0,
+  "casualties": 2136,
+  "units_lost": 20,
+  "fighting_share": 0.0
+ },
+ "player": {
+  "units": 27,
+  "men_start": 4200,
+  "men_alive": 2594,
+  "men_fighting": 2557,
+  "casualties": 1606,
+  "units_lost": 8,
+  "fighting_share": 0.609
+ },
+ "loss_ratio": 0.75,
+ "plans": 0,
+ "plan_failures": 0,
+ "usage_limit_hits": 0,
+ "plan_seconds_avg": null,
+ "tokens_in": 0,
+ "tokens_out": 0,
+ "api_equiv_usd": 0,
+ "plan_problems": 0,
+ "abilities_used": 0
+}
