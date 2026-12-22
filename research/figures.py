@@ -135,6 +135,7 @@ def draw_snapshot(bid: str, t: float, ax=None, title: bool = True):
     p = plan_at(bid, state["t"])
     by_id = {u.id: u for u in units}
     goals: list[tuple[float, float]] = []
+    placed: list[tuple[float, float]] = []  # group name positions, so that names do not overlap
     if p:
         for g in p["plan"].get("groups", []):
             mine = [by_id[i] for i in g.get("units", []) if i in by_id]
@@ -156,7 +157,12 @@ def draw_snapshot(bid: str, t: float, ax=None, title: bool = True):
                     ax.annotate("", xy=(x1, y1), xytext=(x0, y0), zorder=3,
                                 arrowprops=dict(arrowstyle="-|>", color=AI, lw=1.3, alpha=0.75,
                                                 linestyle="--" if g.get("task") != "attack" else "-"))
-            ax.text(cx, cy - 18, g.get("name", ""), fontsize=7, color=AI, ha="center", va="top", zorder=5)
+            ly = cy - 18
+            while any(abs(cx - px) < 45 and abs(ly - py) < 11 for px, py in placed):
+                ly -= 12  # another group's name is there: move this one down
+            placed.append((cx, ly))
+            ax.text(cx, ly, g.get("name", ""), fontsize=7, color=AI, ha="center", va="top", zorder=5,
+                    bbox=dict(fc="white", ec="none", alpha=0.75, pad=0.8))  # readable over units and facing ticks
 
     for u in units:
         mine = u.alliance == ai

@@ -401,11 +401,11 @@ def fig_strength(groups: dict[str, list[dict]], by: str):
         med = median(vals)
         ax.plot([med, med], [i - 0.3, i + 0.3], color=INK, lw=2)
         ax.text(1.02, i, f"{med:+.2f}", va="center", fontsize=8, color=INK, transform=ax.get_yaxis_transform())
-    ax.set_yticks(range(len(names)), names, fontsize=8, color=INK)
+    shown = [n.rsplit("-", 1)[0] if n.endswith(("-SEKIP", "-SEKI")) else n for n in names]  # B0-SEKIP -> B0
+    ax.set_yticks(range(len(names)), shown, fontsize=8, color=INK)
     ax.invert_yaxis()
     ax.set_xlabel("strength difference at the end: own minus enemy share of starting men still fighting "
                   "(dot = battle, star = won, bar = median, band = 95% CI)", fontsize=7, color=MUTED)
-    ax.set_title(f"Strength difference by {by}", fontsize=9, loc="left", color=INK)
     style(ax)
     ax.grid(axis="x", color=GRID, lw=0.6)
     fig.tight_layout()

@@ -62,9 +62,9 @@ def fig_architecture(out: Path) -> None:
         if label:
             ax.text((x0 + x1) / 2, (y0 + y1) / 2 + dy, label, ha="center", va="bottom", fontsize=6.8, color=MUTED)
 
-    box(1, 6, 23, 34, "Game (SHOGUN 2)", ["battle engine", "", "Lua bridge (battle-script API)", "state every 0.5 s",
-                                          "orders -> unit controllers", "", "in-memory patch: every",
-                                          "battle loads the script"], fill="#f6f7f9")
+    box(1, 6, 23, 34, "Game (SHOGUN 2)", ["battle engine", "", "Lua bridge", "(battle-script API)", "state every 0.5 s",
+                                          "orders -> unit controllers", "", "in-memory patch:",
+                                          "every battle loads", "the script"], fill="#f6f7f9")
     box(36, 6, 27, 34, "Server (Python)", ["report: state -> text", "(unit stats, matchups, terrain)", "",
                                           "plan validator (JSON schema)", "", "executor, every 0.5 s:",
                                           "lines, retargeting, charge and", "pull back, missile spacing,",
@@ -100,19 +100,23 @@ def fig_latency(out: Path) -> dict:
     model = [r["info"].get("seconds", 0.0) for r in rows]
     lag = [r["t"] - r["asked_t"] for r in rows]
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.6), sharey=True)
+    top = 0.0
     for ax, xs, title in ((axes[0], model, "model time per plan (s)"),
                           (axes[1], lag, "battle time from report to orders (s)")):
         hi = sorted(xs)[int(0.99 * len(xs))]
-        ax.hist([x for x in xs if x <= hi], bins=30, color=BLUE, edgecolor="white", linewidth=0.6)
-        med = st.median(xs)
-        ax.axvline(med, color=INK, lw=1.2)
-        ax.text(med, ax.get_ylim()[1] * 0.92, f" median {med:.1f}", fontsize=7.5, color=INK)
+        counts, _, _ = ax.hist([x for x in xs if x <= hi], bins=30, color=BLUE, edgecolor="white", linewidth=0.6)
+        top = max(top, max(counts))
+        ax.axvline(st.median(xs), color=INK, lw=1.2)
         ax.set_xlabel(title)
         ax.grid(axis="y", color=GRID, lw=0.6)
         ax.set_axisbelow(True)
         for s in ("top", "right"):
             ax.spines[s].set_visible(False)
     axes[0].set_ylabel("plans")
+    axes[0].set_ylim(0, top * 1.2)  # shared y: room above the tallest bar of either panel for the median labels
+    for ax, xs in ((axes[0], model), (axes[1], lag)):
+        ax.text(st.median(xs), top * 1.06, f" median {st.median(xs):.1f} s", fontsize=7.5, color=INK, va="bottom",
+                bbox=dict(fc="white", ec="none", pad=0.6))
     fig.tight_layout()
     fig.savefig(out / "fig-latency.png", dpi=300, bbox_inches="tight")
     fig.savefig(out / "fig-latency.svg", bbox_inches="tight")
