@@ -57,9 +57,10 @@ def main() -> int:
             print(bid, m.get("condition"), "EXCLUDE" if m.get("exclude") else "", m.get("note", ""))
         print(len(battles), "battles")
         return 0
-    if a.out.exists():
-        shutil.rmtree(a.out)
-    a.out.mkdir(parents=True)
+    a.out.mkdir(parents=True, exist_ok=True)
+    for old in a.out.iterdir():  # README.md is written by hand and kept
+        if old.is_file() and old.name != "README.md":
+            old.unlink()
     rows, stripped = [], 0
     for bid, m in battles:
         for name in (f"meta-{bid}.json", f"summary-{bid}.json", f"speed-{bid}.json"):
