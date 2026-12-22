@@ -1,5 +1,7 @@
 # Shogun 2 Battle AI
 
+[![DOI](https://zenodo.org/badge/github/1451462160.svg)](https://doi.org/10.5281/zenodo.25518457)
+
 An LLM commands the computer's army in *Total War: SHOGUN 2* battles. Claude reads the battle every few seconds,
 makes a plan, and the mod carries it out through the game's own unit orders, while you watch it all on a live
 tactical map in your browser.
