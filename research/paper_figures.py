@@ -128,7 +128,7 @@ def duel_rows() -> list[dict]:
     rows = []
     for bid, m in _metas().items():
         c = m.get("condition", "")
-        if not c.startswith("DUEL"):
+        if not c.startswith("DUEL") or c == "DUEL-SSx":  # the role-swap control is reported on its own
             continue
         s = _summary(bid)
         if not s:

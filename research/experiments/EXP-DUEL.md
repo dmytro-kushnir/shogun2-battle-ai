@@ -233,3 +233,32 @@ Normal, 4x setting, the same 15 units), the script commanding both armies, commi
   north (now the defender) wins most → defender's role; in between → not resolved at this sample size.
 - **Also reported:** the northern army's mean y over 200-600 s (does it cross the river, as in DUEL-SS), measured
   game speed.
+
+### DUEL-SSx results (2026-12-22, commit 39170c0)
+
+The author swapped the roles on the custom-battle screen (author's army defending, CPU's attacking). Alliance 1
+still deployed north (y = +279) and alliance 2 south (y = -279), but the author's army was now the **southern**
+one (the author confirmed it started at the bottom of the minimap). So the deployment zone follows the role: the
+defender is south whichever army defends, and on this map terrain and the defender's role **cannot be
+separated**. What changed is which army the game treats as the player's: before, the south was the CPU's army;
+now it is the author's.
+
+Deviation: the pre-registered rule was to stop after battle 1 if the zones follow the role. The author played the
+six battles in one go before the deployment check was confirmed, so all six are reported, as further mirror runs.
+
+| # | battle | winner | strength difference, south - north | battle time | measured speed |
+|---|---|---|---|---|---|
+| 1 | 20261222-065102 | south | +0.31 | 934 s | 3.31x |
+| 2 | 20261222-065740 | south | +0.31 | 484 s | 3.28x |
+| 3 | 20261222-070122 | north | -0.43 | 712 s | 3.25x |
+| 4 | 20261222-070637 | north | -0.19 | 1114 s | 3.32x |
+| 5 | 20261222-071337 | south | +0.29 | 1625 s | 3.30x |
+| 6 | 20261222-072254 | south | +0.36 | 480 s, ended by the author (a routing unit stuck at the edge) | 3.25x |
+
+- South won 4 of 6 (median +0.30); in DUEL-SS (south = CPU's army) 7 of 10 (median +0.24). Fisher's exact
+  p = 1.0; strength differences, exact Mann-Whitney p = 0.85: no difference.
+- The northern army crossed the river as before (mean y over 200-600 s +110 to +171, i.e. it left its start at
+  +279 and came south).
+- **Reading:** the southern advantage does not depend on which army is the player's, so the engine's treatment of
+  the player's army is an unlikely cause. Terrain and the defender's role remain confounded on this map;
+  separating them needs a map whose zones are symmetric or a battle type that fixes the zones.

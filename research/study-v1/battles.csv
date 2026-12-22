@@ -75,3 +75,9 @@ battle,condition,commander,enemy,ai_alliance,memory,commit,exclude,note,has_summ
 20261221-152446,DUEL-Bm,general,script,1,DUEL-north,88fdf00,,,True
 20261221-173242,DUEL-Bm,general,script,1,DUEL-north,88fdf00,,"ninth run after the pre-registered series of 8; not part of DUEL-Bm analysis (won, +0.37)",True
 20261221-174110,DUEL-Bm,general,script,1,DUEL-north,88fdf00,"tenth run after the series, left by the author at 510 s (no end)",,True
+20261222-065102,DUEL-SSx,script,script,2,,39170c0,,,True
+20261222-065740,DUEL-SSx,script,script,2,,39170c0,,,True
+20261222-070122,DUEL-SSx,script,script,2,,39170c0,,,True
+20261222-070637,DUEL-SSx,script,script,2,,39170c0,,,True
+20261222-071337,DUEL-SSx,script,script,2,,39170c0,,,True
+20261222-072254,DUEL-SSx,script,script,2,,39170c0,,"ended by the author at 480 s: the last northern unit, routing, was stuck at the map edge and the battle did not end; the south was clearly ahead (36% vs 0% fighting)",True
